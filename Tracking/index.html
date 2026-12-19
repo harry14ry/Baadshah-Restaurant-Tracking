@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f7f8fc">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="description" content="A calm, clear restaurant and kitchen operations dashboard for Baadshah Casino.">
+    <title>Baadshah Restaurant · Operations</title>
+    <link rel="icon" type="image/png" href="assets/images/baadshah-mark.png">
+    <link rel="apple-touch-icon" href="assets/images/app-icon-180.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="styles.css?v=10">
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell" hidden>
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" aria-label="Baadshah Restaurant home">
+          <img class="brand-mark" src="assets/images/baadshah-mark.png" alt="">
+          <span class="brand-copy"><strong>BAADSHAH CASINO</strong><small>RESTAURANT</small></span>
+        </a>
+
+        <div class="venue-switcher">
+          <span class="venue-icon">B</span>
+          <span><strong>Baadshah Casino</strong><small>Main restaurant</small></span>
+          <span class="chevron">⌄</span>
+        </div>
+
+        <p class="nav-label">WORKSPACE</p>
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-item" data-view="admin" hidden><span class="nav-icon">⚙</span><span>Admin Dashboard</span></button>
+          <button class="nav-item active" data-view="captain"><span class="nav-icon">▦</span><span>Captain Dashboard</span></button>
+          <button class="nav-item" data-view="kitchen"><span class="nav-icon">♨</span><span>Kitchen Display</span><span class="nav-count" id="sidebar-kitchen-count">4</span></button>
+          <button class="nav-item" data-view="floor"><span class="nav-icon">⌗</span><span>Floor &amp; Tables</span></button>
+          <button class="nav-item" data-view="guests"><span class="nav-icon">♙</span><span>Guests</span></button>
+          <button class="nav-item" data-view="menu"><span class="nav-icon">☷</span><span>Menu</span></button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="shift-card">
+            <div class="shift-top"><span class="live-dot"></span><span>RESTAURANT SERVICE</span><span class="shift-live">24/7</span></div>
+            <strong>Open around the clock</strong>
+            <div class="shift-foot"><span>No fixed service hours</span><span>Always open</span></div>
+          </div>
+          <button class="nav-item settings-link" data-view="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+          <div class="profile-row"><span class="avatar avatar-plum" id="staff-avatar">ST</span><span class="profile-copy"><strong id="staff-name-label">Staff</strong><small id="staff-role-label">Sign in required</small></span><button class="staff-logout" id="staff-logout" type="button" aria-label="Sign out" title="Sign out">↪</button></div>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="topbar-left"><button class="mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button><div class="breadcrumb">Restaurant <span>/</span> <strong id="breadcrumb-current">Captain dashboard</strong></div></div>
+          <div class="topbar-right">
+            <div class="service-pill"><span class="live-dot"></span> Open 24/7 <span class="service-separator"></span><span id="current-time">--:--</span></div>
+            <button class="icon-button notification-button" aria-label="Notifications">♧<span class="notification-dot"></span></button>
+            <span class="avatar avatar-plum top-avatar">24/7</span>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <section class="view-panel" id="view-admin">
+            <div class="page-heading heading-row"><div><p class="eyebrow">ADMINISTRATION <span class="heading-dot"></span> SERVER CONNECTED</p><h1>Admin dashboard</h1><p class="heading-subtitle">Manage numeric staff IDs, shared restaurant activity, and daily operations.</p></div><button class="primary-button" data-view="menu" type="button">Manage menu →</button></div>
+            <div class="stats-grid">
+              <article class="stat-card"><div class="stat-top"><span>Active staff</span><span class="stat-icon icon-lilac">♙</span></div><div class="stat-main"><strong id="admin-active-staff-total">—</strong><span class="stat-note">staff accounts</span></div><div class="stat-bottom"><span class="status-pip pip-green"></span><span class="stat-foot">Password protected</span></div></article>
+              <article class="stat-card"><div class="stat-top"><span>Occupied tables</span><span class="stat-icon icon-peach">⌗</span></div><div class="stat-main"><strong id="admin-occupied-table-total">0</strong><span class="stat-note">being served</span></div><div class="stat-bottom"><span class="status-pip pip-green"></span><span class="stat-foot">Live floor status</span></div></article>
+              <article class="stat-card"><div class="stat-top"><span>Open orders</span><span class="stat-icon icon-mint">☷</span></div><div class="stat-main"><strong id="admin-open-order-total">0</strong><span class="stat-note">in kitchen or ready</span></div><div class="stat-bottom"><span class="status-pip pip-amber"></span><span class="stat-foot">Complimentary service</span></div></article>
+              <article class="stat-card"><div class="stat-top"><span>Available menu items</span><span class="stat-icon icon-blue">✓</span></div><div class="stat-main"><strong id="admin-menu-item-total">0</strong><span class="stat-note">food and drinks</span></div><div class="stat-bottom"><span class="status-pip pip-green"></span><span class="stat-foot">Editable daily</span></div></article>
+            </div>
+            <div class="admin-dashboard-grid">
+              <section class="panel admin-staff-panel" id="staff-management-panel"><div class="panel-heading"><div><h2>Staff accounts</h2><p>Assign each person their manually provided numeric staff ID.</p></div><button class="secondary-button" id="staff-add-button" type="button">＋ Add staff</button></div><div id="staff-list" class="staff-account-list"></div></section>
+              <section class="panel admin-server-panel"><div class="panel-heading"><div><h2>Server &amp; operations</h2><p>Shared data is saved on the restaurant server.</p></div><span class="settings-live"><i class="live-dot"></i> Online</span></div><p id="admin-server-status" class="admin-server-status">Connecting to shared server…</p><div class="settings-divider"></div><div class="admin-quick-links"><button class="secondary-button" data-view="captain" type="button">Open captain dashboard</button><button class="secondary-button" data-view="kitchen" type="button">Open kitchen display</button><button class="secondary-button" data-view="floor" type="button">View floor &amp; tables</button><button class="secondary-button" data-view="guests" type="button">Manage guest IDs</button><button class="secondary-button" data-view="settings" type="button">Workspace settings</button></div><p class="form-help">Administrators can use captain and kitchen workflows, including managing guest IDs and order progress.</p></section>
+            </div>
+            <section class="panel activity-panel admin-activity-panel"><div class="panel-heading"><div><h2>Recent restaurant activity</h2><p>Latest server-synchronized staff actions</p></div></div><div class="activity-list" id="admin-recent-activity"></div></section>
+          </section>
+
+          <section class="view-panel active" id="view-captain">
+            <div class="page-heading heading-row">
+              <div><p class="eyebrow">RESTAURANT OPERATIONS <span class="heading-dot"></span> OPEN 24/7</p><h1>Restaurant overview <span class="wave">✦</span></h1><p class="heading-subtitle">A live view of guest IDs, tables, complimentary orders, and kitchen service.</p></div>
+              <div class="menu-heading-actions"><button class="secondary-button" id="new-guest-button" type="button">＋ Add guest ID</button><button class="primary-button" id="new-order-button" type="button"><span class="button-plus">＋</span> New order</button></div>
+            </div>
+
+            <div class="stats-grid">
+              <article class="stat-card"><div class="stat-top"><span>Active tables</span><span class="stat-icon icon-lilac">⌗</span></div><div class="stat-main"><strong id="active-table-total">12</strong><span class="stat-note">of 18 tables</span></div><div class="stat-bottom"><span class="mini-track"><i style="width:66%"></i></span><span class="stat-foot">67% occupied</span></div></article>
+              <article class="stat-card"><div class="stat-top"><span>Guest IDs</span><span class="stat-icon icon-peach">♙</span></div><div class="stat-main"><strong id="guest-total">34</strong><span class="stat-note">saved profiles</span></div><div class="stat-bottom"><span class="status-pip pip-green"></span><span class="stat-foot">Shared guest history</span></div></article>
+              <article class="stat-card"><div class="stat-top"><span>Open orders</span><span class="stat-icon icon-mint">☷</span></div><div class="stat-main"><strong id="open-order-total">08</strong><span class="stat-note">in progress</span></div><div class="stat-bottom"><span class="status-pip pip-amber"></span><span class="stat-foot">3 need attention</span></div></article>
+              <article class="stat-card"><div class="stat-top"><span>Complimentary items</span><span class="stat-icon icon-blue">✓</span></div><div class="stat-main"><strong id="complimentary-total">00</strong><span class="stat-note">items requested</span></div><div class="stat-bottom"><span class="status-pip pip-green"></span><span class="stat-foot">No guest charges</span></div></article>
+            </div>
+
+            <div class="dashboard-grid">
+              <section class="panel table-panel">
+                <div class="panel-heading"><div><h2>Floor overview</h2><p>Live table status across the restaurant</p></div><button class="text-button" data-view="floor">View floor <span>→</span></button></div>
+                <div class="floor-legend"><span><i class="legend-dot dot-occupied"></i>Occupied <b id="legend-occupied">12</b></span><span><i class="legend-dot dot-available"></i>Available <b id="legend-available">6</b></span></div>
+                <div class="table-grid" id="table-grid"></div>
+                <div class="floor-foot"><span><span class="status-pip pip-green"></span> Main dining room</span><span>18 tables · Updated just now</span></div>
+              </section>
+
+              <section class="panel orders-panel">
+                <div class="panel-heading"><div><h2>Live orders</h2><p>Keep an eye on what’s moving</p></div><button class="icon-button small-icon" aria-label="More order options">···</button></div>
+                <div class="order-filters" role="tablist"><button class="filter-chip selected" data-order-filter="all">All <span id="filter-all-count">8</span></button><button class="filter-chip" data-order-filter="preparing">Preparing <span id="filter-preparing-count">3</span></button><button class="filter-chip" data-order-filter="ready">Ready <span id="filter-ready-count">2</span></button></div>
+                <div class="live-order-list" id="live-order-list"></div>
+                <button class="view-orders-button" data-view="kitchen">Open kitchen display <span>→</span></button>
+              </section>
+            </div>
+
+            <section class="panel activity-panel">
+              <div class="panel-heading activity-heading"><div><h2>Floor activity</h2><p>Latest updates from your team</p></div><button class="text-button" id="activity-see-all">See all <span>→</span></button></div>
+              <div class="activity-list" id="activity-list"></div>
+            </section>
+            <footer class="app-footer"><span>BAADSHAH CASINO · RESTAURANT OPERATIONS</span><span>All systems operational <i class="status-pip pip-green"></i></span></footer>
+          </section>
+
+          <section class="view-panel" id="view-kitchen">
+            <div class="page-heading heading-row"><div><p class="eyebrow">SERVICE OPERATIONS <span class="heading-dot"></span> LIVE VIEW</p><h1>Kitchen display</h1><p class="heading-subtitle">Incoming tickets, prep status, and ready-to-serve orders.</p></div><div class="kitchen-live"><span class="live-dot"></span> Live updates</div></div>
+            <div class="kitchen-summary" id="kitchen-summary"></div>
+            <div class="kitchen-toolbar"><div class="order-filters kitchen-filters" role="tablist"><button class="filter-chip selected" data-kitchen-filter="all">All tickets <span></span></button><button class="filter-chip" data-kitchen-filter="preparing">Preparing <span></span></button><button class="filter-chip" data-kitchen-filter="ready">Ready <span></span></button><button class="filter-chip" data-kitchen-filter="served">Served <span></span></button><button class="filter-chip" data-kitchen-filter="cancelled">Cancelled <span></span></button></div><span class="sort-label">Oldest first&nbsp; ↕</span></div>
+            <div class="kitchen-order-grid" id="kitchen-order-grid"></div>
+            <footer class="app-footer"><span>BAADSHAH CASINO · KITCHEN DISPLAY</span><span>All systems operational <i class="status-pip pip-green"></i></span></footer>
+          </section>
+
+          <section class="view-panel" id="view-floor">
+            <div class="page-heading heading-row"><div><p class="eyebrow">RESTAURANT OPERATIONS <span class="heading-dot"></span> LIVE FLOOR</p><h1>Floor &amp; tables</h1><p class="heading-subtitle">View occupied and available tables; guest records stay separate from tables.</p></div><button class="primary-button" id="floor-new-order" type="button"><span class="button-plus">＋</span> New order</button></div>
+            <div class="floor-toolbar"><div class="floor-legend"><span><i class="legend-dot dot-occupied"></i>Occupied <b id="floor-occupied">12</b></span><span><i class="legend-dot dot-available"></i>Available <b id="floor-available">6</b></span></div><span class="sort-label">MAIN DINING ROOM &nbsp;⌄</span></div>
+            <div class="floor-large-grid" id="floor-large-grid"></div>
+          </section>
+
+          <section class="view-panel" id="view-guests">
+            <div class="page-heading heading-row"><div><p class="eyebrow">GUEST EXPERIENCE <span class="heading-dot"></span> OPEN 24/7</p><h1>Guest history</h1><p class="heading-subtitle">Captains and administrators can add guest IDs and select returning guests for orders.</p></div><div class="menu-heading-actions"><button class="secondary-button" id="guest-add-button" type="button">＋ Add guest ID</button><button class="secondary-button" id="export-guests" type="button">↧ &nbsp; Export history</button></div></div>
+            <div class="guest-stats" id="guest-stats"></div>
+            <section class="panel guest-panel"><div class="panel-heading guest-toolbar"><div><h2>Guest ID history</h2><p id="guest-table-subtitle">Guest records are shared on the restaurant server.</p></div><label class="search-box">⌕ <input id="guest-search" type="search" placeholder="Search guest name, ID, or table…" aria-label="Search guest history"></label></div><div class="table-scroll"><table class="guest-table"><thead><tr><th>GUEST NAME</th><th>GUEST ID</th><th>LAST TABLE</th><th>LATEST ORDER</th><th>NOTES</th><th>ACTION</th></tr></thead><tbody id="guest-table-body"></tbody></table></div></section>
+          </section>
+
+          <section class="view-panel" id="view-menu">
+            <div class="page-heading heading-row"><div><p class="eyebrow">RESTAURANT OPERATIONS <span class="heading-dot"></span> COMPLIMENTARY</p><h1>Food &amp; drinks</h1><p class="heading-subtitle">Complimentary food, water, soft drinks, energy drinks, and alcoholic beverages.</p></div><div class="menu-heading-actions"><span class="menu-open-pill"><i class="status-pip pip-green"></i> Available 24/7</span><button class="primary-button" id="menu-add-item" type="button" hidden>＋ Add menu item</button></div></div>
+            <div class="menu-category-row" id="menu-category-row"></div>
+            <div class="menu-grid" id="menu-grid"></div>
+          </section>
+
+          <section class="view-panel" id="view-settings">
+            <div class="page-heading"><p class="eyebrow">WORKSPACE</p><h1>Settings</h1><p class="heading-subtitle">Your restaurant workspace and service preferences.</p></div>
+            <section class="panel settings-panel"><h2>Baadshah Casino · Main restaurant</h2><p>Service is available 24/7. Guest names, guest IDs, and orders are shared through the restaurant server.</p><div class="settings-divider"></div><div class="settings-row"><div><strong>Staff dashboards</strong><p>Captains and waiters use restaurant operations. Administrators can open the admin, captain, and kitchen dashboards; kitchen staff use the kitchen display only.</p></div><span class="settings-live">Role-based</span></div><div class="settings-divider"></div><div class="settings-row"><div><strong>Staff sign-in</strong><p>Each staff member uses an administrator-assigned numeric ID and password. Sessions are verified by the server.</p></div><span class="settings-live">Protected</span></div><div class="settings-divider"></div><div class="settings-row"><div><strong>Light appearance</strong><p>Comfortable, high-contrast daytime workspace.</p></div><span class="toggle-on">ON</span></div><div class="settings-divider"></div><div class="settings-row"><div><strong>Restaurant hours</strong><p>Open 24 hours a day; there are no fixed service shifts.</p></div><span class="settings-live"><i class="live-dot"></i> 24/7</span></div><div class="settings-divider"></div><div class="settings-row"><div><strong>Install on phone or desktop</strong><p>Install from your browser for an app-style window. A network connection is required to use authenticated data.</p></div><button class="secondary-button" id="install-app-button" type="button">Install app</button></div><div class="settings-divider"></div><button class="secondary-button" id="reset-demo" hidden>Reset sample service data</button></section>
+          </section>
+        </div>
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="modal-root"></div>
+    <div id="staff-login-root"></div>
+    <script src="app.js?v=14"></script>
+  </body>
+</html>
