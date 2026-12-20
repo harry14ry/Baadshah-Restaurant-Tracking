@@ -2,7 +2,7 @@ const initialMenuItems = [
   { id: 'paneer-tikka', name: 'Tandoori Paneer Tikka', category: 'Starters', vegetarian: true, image: 'assets/images/paneer-tikka.png', description: 'Smoky paneer, mint chutney, pickled onion.' },
   { id: 'chicken-tikka', name: 'Murgh Malai Tikka', category: 'Starters', vegetarian: false, image: 'assets/images/chicken-tikka.png', description: 'Cream-marinated chicken, charcoal grilled.' },
   { id: 'butter-chicken', name: 'Butter Chicken', category: 'Mains', vegetarian: false, image: 'assets/images/butter-chicken.png', description: 'Slow-cooked tomato gravy, cream, kasuri methi.' },
-  { id: 'dal-makhani', name: 'Dal Baadshahi', category: 'Mains', vegetarian: true, image: 'assets/images/dal-makhani.png', description: 'Black lentils simmered overnight, finished with butter.' },
+  { id: 'dal-makhani', name: 'Dal Makhani', category: 'Mains', vegetarian: true, image: 'assets/images/dal-makhani.png', description: 'Black lentils simmered overnight, finished with butter.' },
   { id: 'biryani', name: 'Dum Gosht Biryani', category: 'Mains', vegetarian: false, image: 'assets/images/biryani.png', description: 'Fragrant basmati, slow-cooked lamb, saffron.' },
   { id: 'gulab-jamun', name: 'Gulab Jamun', category: 'Desserts', vegetarian: true, image: 'assets/images/gulab-jamun.png', description: 'Warm khoya dumplings, rose syrup, pistachio.' },
   { id: 'masala-soda', name: 'House Masala Soda', category: 'Drinks', vegetarian: true, image: 'assets/images/masala-soda.png', description: 'Fresh lime, sparkling soda, house spice blend.' },
@@ -19,31 +19,25 @@ const initialMenuItems = [
 ];
 
 const initialTables = [
-  { id: 1, status: 'occupied', duration: '42 min' },
-  { id: 2, status: 'occupied', duration: '28 min' },
-  { id: 3, status: 'available' },
-  { id: 4, status: 'occupied', duration: '1h 12m' },
-  { id: 5, status: 'available' },
-  { id: 6, status: 'occupied', duration: '19 min' },
-  { id: 7, status: 'occupied', duration: '56 min' },
-  { id: 8, status: 'available' },
-  { id: 9, status: 'occupied', duration: '35 min' },
-  { id: 10, status: 'occupied', duration: '1h 05m' },
-  { id: 11, status: 'available' },
-  { id: 12, status: 'occupied', duration: '23 min' },
-  { id: 13, status: 'occupied', duration: '47 min' },
-  { id: 14, status: 'available' },
-  { id: 15, status: 'occupied', duration: '31 min' },
-  { id: 16, status: 'available' },
-  { id: 17, status: 'occupied', duration: '1h 22m' },
-  { id: 18, status: 'occupied', duration: '16 min' }
-].map(({ duration, ...table }) => ({
-  ...table,
-  staffName: '',
-  staffId: '',
-  staffRole: '',
-  ...(duration ? { seatedAt: Date.now() - durationMinutes(duration) * 60000 } : {})
-}));
+  { id: 1 },
+  { id: 2 },
+  { id: 3 },
+  { id: 4 },
+  { id: 5 },
+  { id: 6 },
+  { id: 7 },
+  { id: 8 },
+  { id: 9 },
+  { id: 10 },
+  { id: 11 },
+  { id: 12 },
+  { id: 13 },
+  { id: 14 },
+  { id: 15 },
+  { id: 16 },
+  { id: 17 },
+  { id: 18 }
+];
 
 const initialOrders = [
   { id: 'BD-1042', table: 4, guest: 'Kabir Shah', items: [{ id: 'chicken-tikka', qty: 1 }, { id: 'butter-chicken', qty: 2 }, { id: 'naan', qty: 3 }], status: 'preparing', created: Date.now() - 13 * 60000, note: 'One butter chicken, medium spice' },
@@ -64,13 +58,22 @@ const initialOrders = [
 }));
 
 const initialActivity = [
-  { initials: 'FT', name: 'Floor team', action: 'opened service at', target: 'Table 2', time: '2 min ago' },
+  { initials: 'FT', name: 'Floor team', action: 'sent a complimentary order to', target: 'Table 2', time: '2 min ago' },
   { initials: 'KT', name: 'Kitchen team', action: 'marked order', target: '#BD-1041 ready', time: '5 min ago' },
-  { initials: 'FT', name: 'Floor team', action: 'started a new table at', target: 'Table 6', time: '11 min ago' }
+  { initials: 'FT', name: 'Floor team', action: 'sent a complimentary order to', target: 'Table 6', time: '11 min ago' }
 ];
 
 function structuredCloneSafe(value) { return JSON.parse(JSON.stringify(value)); }
 let menuItems = structuredCloneSafe(initialMenuItems);
+const BROWSER_ONLY_MODE = window.location.protocol === 'file:';
+const BROWSER_ONLY_STORAGE_KEY = 'baadshah-restaurant-browser-v1';
+const BROWSER_ONLY_NOTIFICATIONS_KEY = 'baadshah-restaurant-notifications-v1';
+
+function normalizeMenuItem(item) {
+  const normalized = { ...item, active: item.active !== false };
+  if (normalized.id === 'dal-makhani' && normalized.name === 'Dal Baadshahi') normalized.name = 'Dal Makhani';
+  return normalized;
+}
 
 function normalizeRestaurantState(value) {
   const guestRecords = new Map();
@@ -87,8 +90,8 @@ function normalizeRestaurantState(value) {
     addGuest(table.guestId, table.guest);
   });
   const tables = (Array.isArray(value.tables) ? value.tables : []).map(table => {
-    const { guests, guest, guestId, memberNumber, ...savedTable } = table;
-    return { ...savedTable, status: table.status === 'occupied' ? 'occupied' : 'available' };
+    const { guests, guest, guestId, memberNumber, status, seatedAt, staffName, staffId, staffRole, ...savedTable } = table;
+    return savedTable;
   });
   const orders = (Array.isArray(value.orders) ? value.orders : []).map(order => {
     const { memberNumber, ...savedOrder } = order;
@@ -108,9 +111,14 @@ const defaultState = () => normalizeRestaurantState({
 
 function readState() {
   try {
-    const saved = localStorage.getItem('baadshah-restaurant-v1');
+    const saved = BROWSER_ONLY_MODE
+      ? localStorage.getItem(BROWSER_ONLY_STORAGE_KEY) || localStorage.getItem('baadshah-restaurant-v1')
+      : localStorage.getItem('baadshah-restaurant-v1');
     if (!saved) return defaultState();
-    const parsed = JSON.parse(saved);
+    const storedValue = JSON.parse(saved);
+    const parsed = BROWSER_ONLY_MODE && Number.isInteger(storedValue?.revision) && storedValue.state
+      ? storedValue.state
+      : storedValue;
     if (!Array.isArray(parsed.tables) || !Array.isArray(parsed.orders)) return defaultState();
     const normalized = normalizeRestaurantState({
       ...defaultState(),
@@ -118,7 +126,7 @@ function readState() {
       guests: Array.isArray(parsed.guests) ? parsed.guests : [],
     });
     normalized.menu = Array.isArray(parsed.menu)
-      ? parsed.menu.filter(item => item && typeof item.id === 'string').map(item => ({ ...item, active: item.active !== false }))
+      ? parsed.menu.filter(item => item && typeof item.id === 'string').map(normalizeMenuItem)
       : structuredCloneSafe(initialMenuItems);
     normalized.orders = normalized.orders.map(order => ({
       ...order,
@@ -133,6 +141,89 @@ function readState() {
     console.error('Unable to load saved restaurant service data.', error);
     return defaultState();
   }
+}
+
+function readBrowserOnlyRecord() {
+  const saved = localStorage.getItem(BROWSER_ONLY_STORAGE_KEY);
+  if (!saved) {
+    const legacyState = localStorage.getItem('baadshah-restaurant-v1');
+    if (!legacyState) return { revision: 0, state: null };
+    const migrated = { revision: 0, state: readState() };
+    localStorage.setItem(BROWSER_ONLY_STORAGE_KEY, JSON.stringify(migrated));
+    removeLegacyLocalState();
+    return migrated;
+  }
+  const record = JSON.parse(saved);
+  if (!record || !Number.isInteger(record.revision) || record.revision < 0 ||
+      !record.state || !Array.isArray(record.state.tables) || !Array.isArray(record.state.orders)) {
+    throw new Error('Saved browser restaurant data is invalid.');
+  }
+  const hasLegacyTableStatus = record.state.tables.some(table =>
+    ['status', 'seatedAt', 'staffName', 'staffId', 'staffRole'].some(key => Object.prototype.hasOwnProperty.call(table, key))
+  );
+  if (hasLegacyTableStatus) {
+    const migrated = { revision: record.revision + 1, state: normalizeRestaurantState(record.state) };
+    localStorage.setItem(BROWSER_ONLY_STORAGE_KEY, JSON.stringify(migrated));
+    return migrated;
+  }
+  return record;
+}
+
+function getNewActivityEntries(previous, next) {
+  const previousActivities = Array.isArray(previous) ? previous : [];
+  const nextActivities = Array.isArray(next) ? next : [];
+  if (JSON.stringify(previousActivities) === JSON.stringify(nextActivities)) return [];
+  if (!previousActivities.length) return nextActivities;
+  const maxRetained = Math.min(previousActivities.length, nextActivities.length);
+  for (let retained = maxRetained; retained > 0; retained -= 1) {
+    const nextSuffix = nextActivities.slice(-retained);
+    if (nextSuffix.every((activity, index) =>
+      JSON.stringify(activity) === JSON.stringify(previousActivities[index]))) {
+      return nextActivities.slice(0, nextActivities.length - retained);
+    }
+  }
+  return [];
+}
+
+function readLocalNotifications() {
+  try {
+    const saved = localStorage.getItem(BROWSER_ONLY_NOTIFICATIONS_KEY);
+    const entries = saved ? JSON.parse(saved) : [];
+    return Array.isArray(entries) ? entries.filter(entry =>
+      entry && (typeof entry.id === 'number' || typeof entry.id === 'string') &&
+      typeof entry.action === 'string' && typeof entry.target === 'string' &&
+      Number.isFinite(entry.createdAt) && typeof entry.read === 'boolean'
+    ) : [];
+  } catch (error) {
+    console.error('Unable to load saved browser notifications.', error);
+    return [];
+  }
+}
+
+function saveLocalNotifications(entries) {
+  try {
+    localStorage.setItem(BROWSER_ONLY_NOTIFICATIONS_KEY, JSON.stringify(entries));
+    return true;
+  } catch (error) {
+    console.error('Unable to save browser notifications.', error);
+    showToast('Notifications could not be saved in this browser.');
+    return false;
+  }
+}
+
+function addLocalNotifications(entries) {
+  const newEntries = entries.filter(entry =>
+    entry && typeof entry.action === 'string' && typeof entry.target === 'string'
+  ).map(entry => ({
+    id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    actorName: typeof entry.name === 'string' ? entry.name : 'Staff',
+    actorRole: typeof entry.role === 'string' ? entry.role : '',
+    action: entry.action,
+    target: entry.target,
+    createdAt: Date.now(),
+    read: false
+  }));
+  if (newEntries.length) saveLocalNotifications([...newEntries, ...readLocalNotifications()]);
 }
 
 function removeLegacyLocalState() {
@@ -154,9 +245,8 @@ function readAuthToken() {
   }
 }
 
-let authToken = readAuthToken();
+let authToken = BROWSER_ONLY_MODE ? '' : readAuthToken();
 let currentStaff = null;
-let localDevelopmentMode = false;
 let stateRevision = null;
 let stateWritePending = false;
 let syncRequestInProgress = false;
@@ -166,32 +256,88 @@ let kitchenFilter = 'all';
 let menuFilter = 'All';
 let toastTimeout;
 let tableLayoutsDatabase;
+let notificationItems = [];
+let notificationThroughId = 0;
+let notificationUnreadCount = 0;
 const tableLayoutUrls = new Map();
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const itemById = id => menuItems.find(item => item.id === id);
+const nonKitchenLabelPattern = /(alcohol|drink|beverage|liquor|water|ice|beer|wine|spirit|whisk|vodka|rum|gin|tequila|brandy|cocktail|juice|soda|coffee|tea)/;
+const isKitchenMenuItem = item => {
+  if (!item) return false;
+  const type = String(item.type || '').toLowerCase();
+  const category = String(item.category || '').toLowerCase();
+  return !nonKitchenLabelPattern.test(type) && !nonKitchenLabelPattern.test(category);
+};
+const orderHasKitchenItems = order => Array.isArray(order?.items) &&
+  order.items.some(orderItem => isKitchenMenuItem(itemById(orderItem.id)));
+const illustratedIcon = name => `<svg class="illustrated-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#icon-${name}"></use></svg>`;
+const applyIllustratedModalIcons = root => {
+  $$('.modal-close', root).forEach(button => {
+    button.innerHTML = illustratedIcon('close');
+  });
+};
 const tableLayoutTypes = ['round', 'square', 'booth'];
+const tableNameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 const defaultTableLayoutType = tableId => tableLayoutTypes[(Number(tableId) - 1) % tableLayoutTypes.length];
 const tableLayoutPath = layout => {
   return `assets/images/table-layouts/${layout}-table.png`;
 };
-const tableDisplayName = table => `Table ${table.displayNumber || table.id}${typeof table.name === 'string' && table.name.trim() ? ` · ${table.name.trim()}` : ''}`;
+const tableDisplayNumber = table => String(table.displayNumber === undefined ? table.id : table.displayNumber);
+const tableDisplayName = table => {
+  const displayNumber = tableDisplayNumber(table);
+  const name = typeof table.name === 'string' ? table.name.trim() : '';
+  if (name) return displayNumber ? `${name} ${displayNumber}` : name;
+  return displayNumber ? `Table ${displayNumber}` : 'Table';
+};
+const tableDisplayIdentity = (name, displayNumber) => JSON.stringify([
+  (typeof name === 'string' ? name.trim() : '').toLowerCase() || 'table',
+  String(displayNumber)
+]);
+const sortedTables = () => state.tables.slice().sort((a, b) => {
+  const nameA = typeof a.name === 'string' && a.name.trim() ? a.name.trim() : tableDisplayName(a);
+  const nameB = typeof b.name === 'string' && b.name.trim() ? b.name.trim() : tableDisplayName(b);
+  return tableNameCollator.compare(nameA, nameB) ||
+    tableNameCollator.compare(tableDisplayNumber(a), tableDisplayNumber(b)) ||
+    a.id - b.id;
+});
+const tableDisplayNameForId = tableId => {
+  const table = state.tables.find(entry => entry.id === Number(tableId));
+  return table ? tableDisplayName(table) : `Table ${tableId}`;
+};
 const elapsedMinutes = order => Math.max(0, Math.floor((Date.now() - order.created) / 60000));
-function durationMinutes(duration) {
-  const hours = Number(String(duration || '').match(/(\d+)\s*h/i)?.[1] || 0);
-  const minutes = Number(String(duration || '').match(/(\d+)\s*m(?:in)?/i)?.[1] || 0);
-  return hours * 60 + minutes;
-}
-function elapsedLabel(timestamp) {
-  const minutes = Math.max(0, Math.floor((Date.now() - Number(timestamp || Date.now())) / 60000));
-  return minutes >= 60 ? `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m` : `${minutes} min`;
-}
 const initialsFor = name => name.split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase();
 const statusLabel = status => status === 'preparing' ? 'PREPARING' : status === 'ready' ? 'READY' : status === 'cancelled' ? 'CANCELLED' : 'SERVED';
-const tableStatusLabel = status => status === 'occupied' ? 'Occupied' : 'Available';
+function browserOnlyApiRequest(url, options = {}) {
+  const method = options.method || 'GET';
+  if (url === '/api/setup/status' && method === 'GET') {
+    return { setupRequired: false };
+  }
+  if (url === '/api/state' && method === 'GET') {
+    return { ...readBrowserOnlyRecord(), staff: currentStaff };
+  }
+  if (url === '/api/state' && method === 'PUT') {
+    const body = JSON.parse(options.body || '{}');
+    const current = readBrowserOnlyRecord();
+    if (body.revision !== current.revision) {
+      const error = new Error('Browser data changed in another tab. Refresh and retry.');
+      error.status = 409;
+      throw error;
+    }
+    if (!body.state || !Array.isArray(body.state.tables) || !Array.isArray(body.state.orders)) {
+      throw new Error('The restaurant data could not be saved because its format is invalid.');
+    }
+    const next = { revision: current.revision + 1, state: body.state };
+    localStorage.setItem(BROWSER_ONLY_STORAGE_KEY, JSON.stringify(next));
+    return { ...next, staff: currentStaff };
+  }
+  throw new Error('This feature requires the hosted server.');
+}
 
 async function apiRequest(url, options = {}) {
+  if (BROWSER_ONLY_MODE) return browserOnlyApiRequest(url, options);
   const headers = { Accept: 'application/json', ...(options.headers || {}) };
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (authToken) headers.Authorization = `Bearer ${authToken}`;
@@ -215,7 +361,7 @@ function applyServerState(payload, render = true) {
   const identityChanged = payload.staff && currentStaff && payload.staff.id === currentStaff.id &&
     (payload.staff.name !== currentStaff.name || payload.staff.role !== currentStaff.role);
   state = normalizeRestaurantState(payload.state);
-  state.menu = Array.isArray(state.menu) ? state.menu.map(item => ({ ...item, active: item.active !== false })) : structuredCloneSafe(initialMenuItems);
+  state.menu = Array.isArray(state.menu) ? state.menu.map(normalizeMenuItem) : structuredCloneSafe(initialMenuItems);
   state.guests = Array.isArray(state.guests) ? state.guests : [];
   state.activity = Array.isArray(state.activity) ? state.activity : [];
   menuItems = state.menu;
@@ -244,7 +390,7 @@ function clearAuthSession(message) {
 }
 
 async function saveState(previousState) {
-  if (!authToken || !currentStaff || !Number.isInteger(stateRevision)) {
+  if ((!authToken && !BROWSER_ONLY_MODE) || !currentStaff || !Number.isInteger(stateRevision)) {
     throw new Error('Sign in before saving restaurant changes.');
   }
   stateWritePending = true;
@@ -273,8 +419,8 @@ async function saveState(previousState) {
     state = previousState;
     menuItems = state.menu;
     renderAll();
-    console.error('Unable to save restaurant changes to the server.', error);
-    throw new Error(error.message || 'Could not save changes to the restaurant server.');
+    console.error('Unable to save restaurant changes.', error);
+    throw new Error(error.message || 'Could not save restaurant changes.');
   } finally {
     stateWritePending = false;
   }
@@ -390,6 +536,10 @@ function inspectPngImage(file) {
 async function commitState(previousState) {
   try {
     await saveState(previousState);
+    if (BROWSER_ONLY_MODE) {
+      addLocalNotifications(getNewActivityEntries(previousState.activity, state.activity));
+    }
+    await refreshNotifications();
     renderAll();
     return true;
   } catch (error) {
@@ -406,6 +556,100 @@ function showToast(message) {
   toast.classList.add('show');
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => toast.classList.remove('show'), 2600);
+}
+
+function renderNotifications() {
+  const badge = $('#notification-unread-count');
+  const button = $('#notification-button');
+  const list = $('#notification-list');
+  const markReadButton = $('#notification-mark-read');
+  if (!badge || !button || !list || !markReadButton) return;
+  badge.textContent = notificationUnreadCount > 99 ? '99+' : String(notificationUnreadCount);
+  badge.hidden = notificationUnreadCount === 0;
+  button.setAttribute('aria-label', notificationUnreadCount
+    ? `Notifications, ${notificationUnreadCount} unread`
+    : 'Notifications');
+  markReadButton.disabled = notificationUnreadCount === 0;
+  list.innerHTML = notificationItems.length
+    ? notificationItems.map(notification => {
+      const actor = [notification.actorRole, notification.actorName].filter(Boolean).join(' · ');
+      const time = new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit' })
+        .format(new Date(notification.createdAt));
+      return `<article class="notification-item${notification.read ? ' read' : ''}"><span class="notification-item-icon">${illustratedIcon('alert')}</span><div class="notification-copy"><strong>${escapeHtml(actor || 'Restaurant activity')}</strong><p>${escapeHtml(notification.action)} <b>${escapeHtml(notification.target)}</b></p><small>${escapeHtml(time)}</small></div>${notification.read ? '' : '<span class="notification-unread-dot" aria-label="Unread"></span>'}</article>`;
+    }).join('')
+    : '<p class="notification-empty">No notifications yet. New restaurant activity will appear here.</p>';
+  renderDashboardNotificationBadges();
+}
+
+function renderDashboardNotificationBadges() {
+  const readyCount = notificationItems.filter(notification =>
+    !notification.read && notification.action.toLowerCase().includes('ready for pickup')
+  ).length;
+  const kitchenUpdateCount = notificationItems.filter(notification =>
+    !notification.read && (
+      notification.action.toLowerCase().includes('sent a complimentary order') ||
+      notification.action.toLowerCase().includes('cancelled order')
+    )
+  ).length;
+  const captainBadge = $('#sidebar-captain-ready-count');
+  const kitchenBadge = $('#sidebar-kitchen-order-alert-count');
+  if (!captainBadge || !kitchenBadge) return;
+  captainBadge.textContent = String(readyCount);
+  captainBadge.hidden = readyCount === 0;
+  captainBadge.setAttribute('aria-label', `${readyCount} order${readyCount === 1 ? '' : 's'} ready for pickup`);
+  captainBadge.title = `${readyCount} order${readyCount === 1 ? '' : 's'} ready for pickup`;
+  kitchenBadge.textContent = String(kitchenUpdateCount);
+  kitchenBadge.hidden = kitchenUpdateCount === 0;
+  kitchenBadge.setAttribute('aria-label', `${kitchenUpdateCount} new or cancelled order update${kitchenUpdateCount === 1 ? '' : 's'}`);
+  kitchenBadge.title = `${kitchenUpdateCount} new or cancelled order update${kitchenUpdateCount === 1 ? '' : 's'}`;
+}
+
+async function refreshNotifications(showError = false) {
+  if (!currentStaff) return;
+  try {
+    if (BROWSER_ONLY_MODE) {
+      notificationItems = readLocalNotifications();
+      notificationThroughId = notificationItems[0]?.id || 0;
+      notificationUnreadCount = notificationItems.filter(item => !item.read).length;
+    } else {
+      const response = await apiRequest('/api/notifications');
+      if (!Array.isArray(response.notifications) || !Number.isInteger(response.unreadCount) ||
+          !Number.isSafeInteger(response.throughId)) {
+        throw new Error('The server returned invalid notification data.');
+      }
+      notificationItems = response.notifications;
+      notificationThroughId = response.throughId;
+      notificationUnreadCount = response.unreadCount;
+    }
+    renderNotifications();
+  } catch (error) {
+    console.error('Unable to refresh restaurant notifications.', error);
+    if (error.status === 401) clearAuthSession('Your sign-in expired. Sign in again to continue.');
+    else if (showError) showToast(error.message || 'Notifications could not be loaded.');
+  }
+}
+
+async function markNotificationsRead() {
+  if (!notificationUnreadCount) return;
+  try {
+    if (BROWSER_ONLY_MODE) {
+      const readItems = notificationItems.map(item => ({ ...item, read: true }));
+      if (!saveLocalNotifications(readItems)) return;
+      notificationItems = readItems;
+      notificationUnreadCount = notificationItems.filter(item => !item.read).length;
+      renderNotifications();
+      return;
+    }
+    await apiRequest('/api/notifications/read', {
+      method: 'POST',
+      body: JSON.stringify({ throughId: notificationThroughId })
+    });
+    await refreshNotifications(true);
+  } catch (error) {
+    console.error('Unable to mark restaurant notifications as read.', error);
+    if (error.status === 401) clearAuthSession('Your sign-in expired. Sign in again to continue.');
+    else showToast(error.message || 'Notifications could not be marked as read.');
+  }
 }
 
 function isKitchenStaff() {
@@ -442,7 +686,7 @@ function renderStaffLogin(setupRequired = false, errorMessage = '') {
   const form = setupRequired
     ? `<h1>Set up administrator</h1><p class="staff-login-intro">Create the first administrator. The one-time setup key comes from the server administrator.</p><form class="staff-login-form" id="admin-setup-form"><label class="staff-login-field" for="setup-key">One-time setup key<input id="setup-key" type="password" autocomplete="one-time-code" required></label><label class="staff-login-field" for="setup-staff-id">Administrator staff ID<input id="setup-staff-id" type="text" inputmode="numeric" pattern="[0-9]{1,32}" maxlength="32" placeholder="Enter your assigned number" autocomplete="username" required></label><label class="staff-login-field" for="setup-staff-name">Administrator name<input id="setup-staff-name" type="text" maxlength="60" autocomplete="name" required></label><label class="staff-login-field" for="setup-password">Password<input id="setup-password" type="password" maxlength="128" autocomplete="new-password" required></label><button class="staff-login-submit" type="submit">Create administrator</button></form>`
     : `<h1>Staff sign in</h1><p class="staff-login-intro">Use the staff ID number and password assigned by your administrator.</p><form class="staff-login-form" id="staff-login-form"><label class="staff-login-field" for="staff-login-id">Staff ID number<input id="staff-login-id" name="staffId" type="text" inputmode="numeric" maxlength="32" placeholder="e.g. 101" autocomplete="username" required></label><label class="staff-login-field" for="staff-login-password">Password<input id="staff-login-password" name="password" type="password" autocomplete="current-password" required></label><button class="staff-login-submit" type="submit">Sign in to dashboard</button></form>`;
-  loginRoot.innerHTML = `<main class="staff-login-screen"><section class="staff-login-card"><div class="staff-login-brand"><img src="assets/images/baadshah-mark.png" alt=""><span><strong>BAADSHAH CASINO</strong><small>RESTAURANT OPERATIONS</small></span></div>${form}${errorMessage ? `<p class="staff-login-error" role="alert">${escapeHtml(errorMessage)}</p>` : ''}<p class="staff-login-note">Staff passwords are verified by the restaurant server. Keep your password private and sign out when you finish.</p></section></main>`;
+  loginRoot.innerHTML = `<main class="staff-login-screen"><section class="staff-login-card"><div class="staff-login-brand"><img src="assets/images/chaudhary-logo.png" alt=""><span><strong>CHAUDHARY</strong><small>RESTAURANT OPERATIONS</small></span></div>${form}${errorMessage ? `<p class="staff-login-error" role="alert">${escapeHtml(errorMessage)}</p>` : ''}<p class="staff-login-note">Staff passwords are verified by the restaurant server. Keep your password private and sign out when you finish.</p></section></main>`;
   if (setupRequired) {
     $('#admin-setup-form').addEventListener('submit', async event => {
       event.preventDefault();
@@ -512,6 +756,7 @@ async function establishAuthSession(session) {
   applyStaffWorkspace();
   navigate(activeView);
   renderAll();
+  refreshNotifications();
   loadSavedTableLayouts().catch(error => {
     console.error('Unable to load saved restaurant table layouts.', error);
     showToast('Saved table-layout images could not be loaded in this browser.');
@@ -521,20 +766,18 @@ async function establishAuthSession(session) {
 
 async function initializeApplication() {
   try {
-    const setup = await apiRequest('/api/setup/status');
-    localDevelopmentMode = setup.localDevelopment === true;
-    if (setup.setupRequired) {
-      renderStaffLogin(true);
-      return;
-    }
-    if (!localDevelopmentMode && !authToken) {
-      renderStaffLogin();
-      return;
-    }
-    if (localDevelopmentMode) {
-      authToken = '';
-      currentStaff = { id: 'local-dev', name: 'Local developer', role: 'Admin' };
+    if (BROWSER_ONLY_MODE) {
+      currentStaff = { id: 'browser-local-admin', name: 'Local browser', role: 'Admin' };
     } else {
+      const setup = await apiRequest('/api/setup/status');
+      if (setup.setupRequired) {
+        renderStaffLogin(true);
+        return;
+      }
+      if (!authToken) {
+        renderStaffLogin();
+        return;
+      }
       const session = await apiRequest('/api/auth/session');
       currentStaff = session.staff;
     }
@@ -548,18 +791,24 @@ async function initializeApplication() {
     } else {
       applyServerState(remoteState, false);
     }
-    removeLegacyLocalState();
+    if (!BROWSER_ONLY_MODE) removeLegacyLocalState();
     activeView = defaultViewForStaff();
     applyStaffWorkspace();
     navigate(activeView);
     renderAll();
+    refreshNotifications();
     loadSavedTableLayouts().catch(error => {
       console.error('Unable to load saved restaurant table layouts.', error);
       showToast('Saved table-layout images could not be loaded in this browser.');
     });
   } catch (error) {
-    console.error('Unable to connect to the restaurant server.', error);
-    clearAuthSession(error.message || 'The restaurant server could not be reached.');
+    console.error(BROWSER_ONLY_MODE ? 'Unable to open browser-only data.' : 'Unable to connect to the restaurant server.', error);
+    if (BROWSER_ONLY_MODE) {
+      $('#app-shell').hidden = true;
+      $('#staff-login-root').innerHTML = `<main class="staff-login-screen"><section class="staff-login-card"><h1>Could not open browser data</h1><p class="staff-login-error" role="alert">${escapeHtml(error.message || 'Browser storage is unavailable.')}</p></section></main>`;
+    } else {
+      clearAuthSession(error.message || 'The restaurant server could not be reached.');
+    }
   }
 }
 
@@ -584,18 +833,23 @@ function applyStaffWorkspace() {
     }
   });
   $('#menu-add-item').hidden = !['Admin', 'Captain'].includes(currentStaff.role);
+  $('#floor-add-table').hidden = !isAdmin;
   $('#reset-demo').hidden = currentStaff.role !== 'Admin';
   $('#staff-avatar').textContent = initialsFor(currentStaff.name);
+  $('.top-avatar').textContent = initialsFor(currentStaff.name);
   $('#staff-name-label').textContent = currentStaff.name;
-  $('#staff-role-label').textContent = localDevelopmentMode
-    ? 'Local development · Admin access'
+  $('#staff-role-label').textContent = BROWSER_ONLY_MODE
+    ? 'Browser-only · Admin access'
     : `${currentStaff.role} · ID ${currentStaff.id}`;
-  $('#staff-logout').hidden = localDevelopmentMode;
-  if (currentStaff.role === 'Admin') renderStaffManagement();
+  $('#staff-logout').hidden = BROWSER_ONLY_MODE;
+  $('#staff-management-panel').hidden = BROWSER_ONLY_MODE;
+  const staffStatsCard = $('#admin-active-staff-total').closest('.stat-card');
+  if (staffStatsCard) staffStatsCard.hidden = BROWSER_ONLY_MODE;
+  if (currentStaff.role === 'Admin' && !BROWSER_ONLY_MODE) renderStaffManagement();
 }
 
 async function renderStaffManagement() {
-  if (!currentStaff || currentStaff.role !== 'Admin') return;
+  if (BROWSER_ONLY_MODE || !currentStaff || currentStaff.role !== 'Admin') return;
   const list = $('#staff-list');
   try {
     const response = await apiRequest('/api/staff');
@@ -616,7 +870,7 @@ function openStaffEditor(staff = null) {
   }
   const modal = $('#modal-root');
   const roles = ['Admin', 'Captain', 'Waiter', 'Kitchen staff'];
-  modal.innerHTML = `<div class="modal-backdrop" data-close-modal><form class="modal-card" id="staff-edit-form"><div class="modal-heading"><div><h2>${staff ? 'Manage staff account' : 'Add staff account'}</h2><p>${staff ? 'Change the assigned ID, access, role, or password.' : 'Enter this staff member’s manually assigned numeric ID.'}</p></div><button class="modal-close" type="button" aria-label="Close dialog">×</button></div><div class="form-grid"><div class="form-field"><label for="staff-edit-id">Staff ID number</label><input id="staff-edit-id" inputmode="numeric" pattern="[0-9]{1,32}" maxlength="32" placeholder="e.g. 101" required value="${escapeHtml(staff?.id || '')}"></div><div class="form-field"><label for="staff-edit-name">Name</label><input id="staff-edit-name" maxlength="60" required value="${escapeHtml(staff?.name || '')}"></div><div class="form-field"><label for="staff-edit-role">Role</label><select id="staff-edit-role">${roles.map(role => `<option value="${role}" ${staff?.role === role ? 'selected' : ''}>${role}</option>`).join('')}</select></div>${staff ? `<div class="form-field"><label for="staff-edit-active">Account status</label><select id="staff-edit-active"><option value="true" ${staff.active ? 'selected' : ''}>Active</option><option value="false" ${staff.active ? '' : 'selected'}>Disabled</option></select></div>` : ''}<div class="form-field wide"><label for="staff-edit-password">${staff ? 'New password (optional)' : 'Password'}</label><input id="staff-edit-password" type="password" maxlength="128" autocomplete="new-password" ${staff ? '' : 'required'}><small class="form-help">Short passwords are allowed (up to 128 characters). Passwords are never displayed after saving.</small></div></div><div class="modal-actions"><button class="modal-cancel" type="button">Cancel</button><button class="modal-submit" type="submit">${staff ? 'Save account' : 'Create staff account'}</button></div></form></div>`;
+  modal.innerHTML = `<div class="modal-backdrop" data-close-modal><form class="modal-card" id="staff-edit-form"><div class="modal-heading"><div><h2>${staff ? 'Manage staff account' : 'Add staff account'}</h2><p>${staff ? 'Change the assigned ID, access, role, or password.' : 'Enter this staff member’s manually assigned numeric ID.'}</p></div><button class="modal-close" type="button" aria-label="Close dialog">${illustratedIcon('close')}</button></div><div class="form-grid"><div class="form-field"><label for="staff-edit-id">Staff ID number</label><input id="staff-edit-id" inputmode="numeric" pattern="[0-9]{1,32}" maxlength="32" placeholder="e.g. 101" required value="${escapeHtml(staff?.id || '')}"></div><div class="form-field"><label for="staff-edit-name">Name</label><input id="staff-edit-name" maxlength="60" required value="${escapeHtml(staff?.name || '')}"></div><div class="form-field"><label for="staff-edit-role">Role</label><select id="staff-edit-role">${roles.map(role => `<option value="${role}" ${staff?.role === role ? 'selected' : ''}>${role}</option>`).join('')}</select></div>${staff ? `<div class="form-field"><label for="staff-edit-active">Account status</label><select id="staff-edit-active"><option value="true" ${staff.active ? 'selected' : ''}>Active</option><option value="false" ${staff.active ? '' : 'selected'}>Disabled</option></select></div>` : ''}<div class="form-field wide"><label for="staff-edit-password">${staff ? 'New password (optional)' : 'Password'}</label><input id="staff-edit-password" type="password" maxlength="128" autocomplete="new-password" ${staff ? '' : 'required'}><small class="form-help">Short passwords are allowed (up to 128 characters). Passwords are never displayed after saving.</small></div></div><div class="modal-actions"><button class="modal-cancel" type="button">Cancel</button><button class="modal-submit" type="submit">${staff ? 'Save account' : 'Create staff account'}</button></div></form></div>`;
   const close = () => { modal.innerHTML = ''; };
   $('.modal-close', modal).addEventListener('click', close);
   $('.modal-cancel', modal).addEventListener('click', close);
@@ -692,20 +946,16 @@ function navigate(view) {
 }
 
 function renderStats() {
-  const occupied = state.tables.filter(table => table.status === 'occupied').length;
-  const available = state.tables.filter(table => table.status === 'available').length;
   const activeOrders = state.orders.filter(order => order.status === 'preparing' || order.status === 'ready').length;
   const attention = state.orders.filter(order => order.status === 'preparing' && elapsedMinutes(order) >= 10).length;
   const complimentaryItems = state.orders.filter(order => order.status !== 'cancelled').reduce((total, order) => total + order.items.reduce((orderTotal, item) => orderTotal + item.qty, 0), 0);
-  $('#active-table-total').textContent = occupied;
+  $('#active-table-total').textContent = state.tables.length;
   $('#guest-total').textContent = state.guests.length;
   $('#open-order-total').textContent = String(activeOrders).padStart(2, '0');
   $('#complimentary-total').textContent = String(complimentaryItems).padStart(2, '0');
-  $('#legend-occupied').textContent = occupied;
-  $('#legend-available').textContent = available;
-  $('#floor-occupied').textContent = occupied;
-  $('#floor-available').textContent = available;
-  $('#sidebar-kitchen-count').textContent = state.orders.filter(order => order.status === 'preparing').length;
+  $('#sidebar-kitchen-count').textContent = state.orders.filter(order =>
+    order.status === 'preparing' && orderHasKitchenItems(order)
+  ).length;
   const openCount = state.orders.filter(order => order.status === 'preparing' || order.status === 'ready').length;
   const allCount = $('#filter-all-count');
   if (allCount) allCount.textContent = openCount;
@@ -716,30 +966,38 @@ function renderStats() {
 }
 
 function renderAdminDashboard() {
-  const occupied = state.tables.filter(table => table.status === 'occupied').length;
   const openOrders = state.orders.filter(order => order.status === 'preparing' || order.status === 'ready').length;
-  $('#admin-occupied-table-total').textContent = occupied;
+  $('#admin-table-total').textContent = state.tables.length;
   $('#admin-open-order-total').textContent = openOrders;
   $('#admin-menu-item-total').textContent = state.menu.filter(item => item.active !== false).length;
-  $('#admin-server-status').textContent = Number.isInteger(stateRevision)
-    ? `Connected · shared data revision ${stateRevision}`
-    : 'Waiting for server data';
+  $('#admin-server-status').textContent = BROWSER_ONLY_MODE
+    ? `Saved in this browser · revision ${stateRevision}`
+    : Number.isInteger(stateRevision)
+      ? `Connected · shared data revision ${stateRevision}`
+      : 'Waiting for server data';
+  if (BROWSER_ONLY_MODE) {
+    const panel = $('#admin-server-panel');
+    $('h2', panel).textContent = 'Browser-only data';
+    $('.panel-heading p', panel).textContent = 'Changes are saved only in this browser.';
+    $('.settings-live', panel).textContent = 'Local only';
+    $('.form-help', panel).textContent = 'Data is not shared with other devices. Browser data may be removed if site data is cleared.';
+    $('#admin-connection-label').textContent = 'BROWSER ONLY';
+    $('#admin-activity-subtitle').textContent = 'Recent activity in this browser';
+    $('#view-admin .heading-subtitle').textContent = 'Manage restaurant operations saved only in this browser.';
+  }
   $('#admin-recent-activity').innerHTML = state.activity.slice(0, 8).map(item =>
     `<div class="activity-item"><span class="activity-avatar">${escapeHtml(item.initials)}</span><div class="activity-copy"><strong>${item.role ? `${escapeHtml(item.role)} · ` : ''}${escapeHtml(item.name)}</strong>${item.staffId ? ` · ID ${escapeHtml(item.staffId)}` : ''} ${escapeHtml(item.action)} <strong>${escapeHtml(item.target)}</strong><small>${escapeHtml(item.time)}</small></div></div>`
   ).join('') || '<p class="empty-state">No restaurant activity has been recorded yet.</p>';
 }
 
 function tableTile(table) {
-  const guestText = tableStatusLabel(table.status);
-  const tableTime = table.status === 'occupied' ? elapsedLabel(table.seatedAt) : 'Available';
-  const staff = table.staffName ? `${table.staffRole || 'Staff'} · ${table.staffName} · ID ${table.staffId || 'not recorded'}` : 'Staff not assigned';
   const tableImage = tableLayoutUrls.get(table.id) || tableLayoutPath(table.layoutType || defaultTableLayoutType(table.id));
   const displayName = tableDisplayName(table);
-  return `<button class="table-tile ${table.status}" data-table-id="${table.id}" aria-label="${escapeHtml(displayName)}, ${tableStatusLabel(table.status)}"><span class="table-number"><span>${escapeHtml(displayName)}</span><span class="table-number-trailing"><img class="table-layout-thumb" src="${tableImage}" alt="" title="${escapeHtml(displayName)} layout"><i class="status-mini"></i></span></span><span class="table-meta">${escapeHtml(guestText)}</span><span class="table-timer">${escapeHtml(tableTime)}</span><span class="table-staff">${escapeHtml(staff)}</span></button>`;
+  return `<button class="table-tile" data-table-id="${table.id}" aria-label="${escapeHtml(displayName)}"><span class="table-number">${escapeHtml(displayName)}</span><img class="table-layout-thumb" src="${tableImage}" alt="" title="${escapeHtml(displayName)} layout"></button>`;
 }
 
 function renderTables() {
-  const tiles = state.tables.map(tableTile).join('');
+  const tiles = sortedTables().map(tableTile).join('');
   $('#table-grid').innerHTML = tiles;
 }
 
@@ -755,9 +1013,24 @@ function renderLiveOrders() {
       ? `${kitchenAction.type === 'ready' ? 'Ready by' : 'Cooking by'} ${kitchenAction.staffName} · ID ${kitchenAction.staffId}`
       : 'Kitchen action not recorded';
     const serveButton = order.status === 'ready' && currentStaff?.role !== 'Kitchen staff' ? `<button class="live-order-serve" data-order-action="served" data-order-id="${escapeHtml(order.id)}">Mark served</button>` : '';
-    const cancelButton = `<button class="live-order-serve" data-order-action="cancel" data-order-id="${escapeHtml(order.id)}">Cancel order</button>`;
-    return `<div class="live-order"><span class="order-avatar">T${order.table}</span><div class="order-copy"><strong>Table ${order.table} <span style="font-weight:400;color:#9698a6">· ${escapeHtml(order.guest)}</span></strong><small>${order.items.reduce((sum, item) => sum + item.qty, 0)} complimentary items · ${elapsedMinutes(order)} min ago</small><small>Order by ${escapeHtml(orderTaker)}</small><small>${escapeHtml(kitchenUpdate)}</small></div><div class="order-right"><span class="order-id">${escapeHtml(order.id)}</span><span class="order-status ${order.status}">${statusLabel(order.status)}</span>${serveButton}${cancelButton}</div></div>`;
+    const tableName = tableDisplayNameForId(order.table);
+    const table = state.tables.find(entry => entry.id === Number(order.table));
+    const tableAvatar = table?.name ? `${initialsFor(table.name).slice(0, 1)}${table ? tableDisplayNumber(table) : ''}` : `T${order.table}`;
+    return `<div class="live-order"><span class="order-avatar">${escapeHtml(tableAvatar)}</span><div class="order-copy"><strong>${escapeHtml(tableName)} <span style="font-weight:400;color:#9698a6">· ${escapeHtml(order.guest)}</span></strong><small>${order.items.reduce((sum, item) => sum + item.qty, 0)} complimentary items · ${elapsedMinutes(order)} min ago</small><small>Order by ${escapeHtml(orderTaker)}</small><small>${escapeHtml(kitchenUpdate)}</small></div><div class="order-right"><span class="order-id">${escapeHtml(order.id)}</span><span class="order-status ${order.status}">${statusLabel(order.status)}</span>${serveButton}</div></div>`;
   }).join('') : '<div class="empty-state">No orders in this queue right now.</div>';
+}
+
+function renderOrderCancellations() {
+  const panel = $('#order-cancellation-panel');
+  const canCancelOrders = Boolean(currentStaff && !isKitchenStaff());
+  panel.hidden = !canCancelOrders;
+  if (!canCancelOrders) return;
+  const activeOrders = state.orders
+    .filter(order => order.status === 'preparing' || order.status === 'ready')
+    .sort((a, b) => b.created - a.created);
+  $('#order-cancellation-list').innerHTML = activeOrders.length
+    ? activeOrders.map(order => `<div class="cancellation-item"><div class="cancellation-copy"><strong>#${escapeHtml(order.id)} · ${escapeHtml(tableDisplayNameForId(order.table))}</strong><small>${escapeHtml(order.guest)} · ${order.items.reduce((sum, item) => sum + item.qty, 0)} items</small></div><div class="cancellation-actions"><span class="order-status ${order.status}">${statusLabel(order.status)}</span><button class="live-order-serve" type="button" data-order-action="cancel" data-order-id="${escapeHtml(order.id)}" aria-label="Cancel order ${escapeHtml(order.id)}">Cancel order</button></div></div>`).join('')
+    : '<p class="empty-state">No active orders to cancel.</p>';
 }
 
 function renderActivity() {
@@ -769,6 +1042,7 @@ function renderAll() {
   if (currentStaff?.role === 'Admin') renderAdminDashboard();
   renderTables();
   renderLiveOrders();
+  renderOrderCancellations();
   renderActivity();
   if (activeView === 'kitchen') renderKitchen();
   if (activeView === 'floor') renderFloor();
@@ -778,23 +1052,25 @@ function renderAll() {
 
 function renderKitchen() {
   if (!isKitchenStaff() && currentStaff?.role !== 'Admin') return;
+  const kitchenOrders = state.orders.filter(order => orderHasKitchenItems(order));
   const counts = {
-    all: state.orders.length,
-    preparing: state.orders.filter(order => order.status === 'preparing').length,
-    ready: state.orders.filter(order => order.status === 'ready').length,
-    served: state.orders.filter(order => order.status === 'served').length,
-    cancelled: state.orders.filter(order => order.status === 'cancelled').length
+    all: kitchenOrders.length,
+    preparing: kitchenOrders.filter(order => order.status === 'preparing').length,
+    ready: kitchenOrders.filter(order => order.status === 'ready').length,
+    served: kitchenOrders.filter(order => order.status === 'served').length,
+    cancelled: kitchenOrders.filter(order => order.status === 'cancelled').length
   };
-  $('#kitchen-summary').innerHTML = `<article class="kitchen-summary-card"><span class="kitchen-summary-icon">☷</span><div class="kitchen-summary-copy"><strong>${counts.all}</strong><span>Total tickets</span></div></article><article class="kitchen-summary-card"><span class="kitchen-summary-icon">◷</span><div class="kitchen-summary-copy"><strong>${counts.preparing}</strong><span>Preparing</span></div></article><article class="kitchen-summary-card"><span class="kitchen-summary-icon">✓</span><div class="kitchen-summary-copy"><strong>${counts.ready}</strong><span>Ready to serve</span></div></article><article class="kitchen-summary-card"><span class="kitchen-summary-icon">↗</span><div class="kitchen-summary-copy"><strong>${state.orders.filter(order => order.status === 'preparing' && elapsedMinutes(order) >= 10).length}</strong><span>Needs attention</span></div></article>`;
+  $('#kitchen-summary').innerHTML = `<article class="kitchen-summary-card"><span class="kitchen-summary-icon">${illustratedIcon('orders')}</span><div class="kitchen-summary-copy"><strong>${counts.all}</strong><span>Total tickets</span></div></article><article class="kitchen-summary-card"><span class="kitchen-summary-icon">${illustratedIcon('clock')}</span><div class="kitchen-summary-copy"><strong>${counts.preparing}</strong><span>Preparing</span></div></article><article class="kitchen-summary-card"><span class="kitchen-summary-icon">${illustratedIcon('ready')}</span><div class="kitchen-summary-copy"><strong>${counts.ready}</strong><span>Ready to serve</span></div></article><article class="kitchen-summary-card"><span class="kitchen-summary-icon">${illustratedIcon('alert')}</span><div class="kitchen-summary-copy"><strong>${kitchenOrders.filter(order => order.status === 'preparing' && elapsedMinutes(order) >= 10).length}</strong><span>Needs attention</span></div></article>`;
   $$('.kitchen-filters .filter-chip').forEach(button => {
     button.classList.toggle('selected', button.dataset.kitchenFilter === kitchenFilter);
     button.querySelector('span').textContent = counts[button.dataset.kitchenFilter];
   });
-  const filtered = kitchenFilter === 'all' ? state.orders : state.orders.filter(order => order.status === kitchenFilter);
+  const filtered = kitchenFilter === 'all' ? kitchenOrders : kitchenOrders.filter(order => order.status === kitchenFilter);
   const ordered = filtered.slice().sort((a, b) => a.created - b.created);
   $('#kitchen-order-grid').innerHTML = ordered.length ? ordered.map(order => {
     const age = elapsedMinutes(order);
-    const items = order.items.map(item => `<li class="ticket-item"><span class="ticket-qty">${item.qty}×</span><span>${escapeHtml(itemById(item.id)?.name || 'Menu item')}</span></li>`).join('');
+    const items = order.items.filter(item => isKitchenMenuItem(itemById(item.id)))
+      .map(item => `<li class="ticket-item"><span class="ticket-qty">${item.qty}×</span><span>${escapeHtml(itemById(item.id)?.name || 'Menu item')}</span></li>`).join('');
     const kitchenActions = order.kitchenActions || [];
     const lastStart = kitchenActions.filter(action => action.type === 'started').slice(-1)[0];
     const assignedStaff = order.staffName ? `${order.staffRole || 'Staff'}: ${order.staffName} · ID ${order.staffId || 'not recorded'}` : 'Order taker: not recorded';
@@ -803,8 +1079,8 @@ function renderKitchen() {
       : '<span>Cooking action not recorded yet.</span>';
     const button = order.status === 'preparing'
       ? lastStart?.staffId === currentStaff.id
-        ? `<button class="ticket-button" data-order-action="ready" data-order-id="${escapeHtml(order.id)}">✓ &nbsp; Mark ready for pickup</button>`
-        : `<button class="ticket-button" data-order-action="start" data-order-id="${escapeHtml(order.id)}">${lastStart ? '↻ &nbsp; Take over cooking' : '▶ &nbsp; Start cooking'}</button>`
+        ? `<button class="ticket-button" data-order-action="ready" data-order-id="${escapeHtml(order.id)}">${illustratedIcon('ready')} Mark ready for pickup</button>`
+          : `<button class="ticket-button" data-order-action="start" data-order-id="${escapeHtml(order.id)}">${lastStart ? `${illustratedIcon('kitchen')} Take over cooking` : `${illustratedIcon('kitchen')} Start cooking`}</button>`
       : order.status === 'ready'
         ? '<span class="ticket-handoff">Ready for pickup · captain or waiter will mark it served.</span>'
         : order.status === 'cancelled'
@@ -812,12 +1088,12 @@ function renderKitchen() {
           : `<span class="ticket-handoff">Served by ${escapeHtml(order.servedBy?.staffName || 'staff member')} · ID ${escapeHtml(order.servedBy?.staffId || 'not recorded')}</span>`;
     const identity = order.guestId || '';
     const ageCheck = order.ageVerified ? ' · alcohol eligibility checked' : '';
-    return `<article class="kitchen-ticket"><div class="ticket-head"><div class="ticket-table"><strong>Table ${order.table}</strong>${escapeHtml(order.id)} · ${escapeHtml(order.guest)}<small class="ticket-identity">${escapeHtml(identity)} · Order by ${escapeHtml(assignedStaff + ageCheck)}</small></div><div class="ticket-timing"><span class="order-status ${order.status}">${statusLabel(order.status)}</span><span class="ticket-age ${order.status === 'preparing' && age >= 10 ? 'overdue' : ''}">◷ &nbsp;${age} min</span></div></div><ul class="ticket-items">${items}</ul>${order.note ? `<p class="ticket-note">✦ &nbsp; ${escapeHtml(order.note)}</p>` : ''}<div class="kitchen-action-history">${actionHistory}</div><div class="ticket-actions">${button}</div></article>`;
+    return `<article class="kitchen-ticket"><div class="ticket-head"><div class="ticket-table"><strong>${escapeHtml(tableDisplayNameForId(order.table))}</strong>${escapeHtml(order.id)} · ${escapeHtml(order.guest)}<small class="ticket-identity">${escapeHtml(identity)} · Order by ${escapeHtml(assignedStaff + ageCheck)}</small></div><div class="ticket-timing"><span class="order-status ${order.status}">${statusLabel(order.status)}</span><span class="ticket-age">${illustratedIcon('clock')} ${age} min</span></div></div><ul class="ticket-items">${items}</ul>${order.note ? `<p class="ticket-note">${illustratedIcon('sparkle')} ${escapeHtml(order.note)}</p>` : ''}<div class="kitchen-action-history">${actionHistory}</div><div class="ticket-actions">${button}</div></article>`;
   }).join('') : '<div class="empty-state">Nothing in this queue yet.</div>';
 }
 
 function renderFloor() {
-  $('#floor-large-grid').innerHTML = state.tables.map(tableTile).join('');
+  $('#floor-large-grid').innerHTML = sortedTables().map(tableTile).join('');
 }
 
 function guestRows() {
@@ -830,9 +1106,8 @@ function guestRows() {
 
 function renderGuests() {
   const guests = guestRows();
-  const occupied = state.tables.filter(table => table.status === 'occupied').length;
   const activeOrders = state.orders.filter(order => order.status === 'preparing' || order.status === 'ready').length;
-  $('#guest-stats').innerHTML = `<div class="guest-stat"><span class="stat-icon icon-peach">♙</span><div class="guest-stat-copy"><strong>${guests.length}</strong><span>Guest IDs saved</span></div></div><div class="guest-stat"><span class="stat-icon icon-lilac">⌗</span><div class="guest-stat-copy"><strong>${occupied}</strong><span>Occupied tables</span></div></div><div class="guest-stat"><span class="stat-icon icon-mint">◷</span><div class="guest-stat-copy"><strong>${activeOrders}</strong><span>Active orders</span></div></div>`;
+  $('#guest-stats').innerHTML = `<div class="guest-stat"><span class="stat-icon icon-peach">${illustratedIcon('guests')}</span><div class="guest-stat-copy"><strong>${guests.length}</strong><span>Guest IDs saved</span></div></div><div class="guest-stat"><span class="stat-icon icon-mint">${illustratedIcon('orders')}</span><div class="guest-stat-copy"><strong>${activeOrders}</strong><span>Active orders</span></div></div>`;
   const query = ($('#guest-search').value || '').trim().toLowerCase();
   const filtered = guests.filter(({ guest, order, table }) => [guest.name, guest.id, table ? tableDisplayName(table) : '', order?.id].join(' ').toLowerCase().includes(query));
   $('#guest-table-subtitle').textContent = `${guests.length} guest records · guest history is shared with the server`;
@@ -857,7 +1132,9 @@ function openGuestEditor(guestId = '') {
   const guest = state.guests.find(entry => entry.id === guestId);
   if (guestId && !guest) return;
   const modal = $('#modal-root');
-  modal.innerHTML = `<div class="modal-backdrop" data-close-modal><form class="modal-card" id="guest-edit-form"><div class="modal-heading"><div><h2>${guest ? 'Edit guest record' : 'Add guest ID'}</h2><p>Guest records are shared and available when creating future orders.</p></div><button class="modal-close" type="button" aria-label="Close dialog">×</button></div><div class="form-grid"><div class="form-field wide"><label for="guest-edit-name">Guest name</label><input id="guest-edit-name" maxlength="60" required value="${escapeHtml(guest?.name || '')}"></div><div class="form-field wide"><label for="guest-edit-id">Guest ID</label><input id="guest-edit-id" maxlength="40" required value="${escapeHtml(guest?.id || '')}" ${guest ? 'readonly' : ''}></div></div><div class="modal-actions"><button class="modal-cancel" type="button">Cancel</button><button class="modal-submit" type="submit">${guest ? 'Save guest' : 'Add guest'}</button></div></form></div>`;
+  const canEditGuestId = currentStaff.role === 'Admin';
+  modal.innerHTML = `<div class="modal-backdrop" data-close-modal><form class="modal-card" id="guest-edit-form"><div class="modal-heading"><div><h2>${guest ? 'Edit guest record' : 'Add guest ID'}</h2><p>Guest records are shared and available when creating future orders.</p></div><button class="modal-close" type="button" aria-label="Close dialog">×</button></div><div class="form-grid"><div class="form-field wide"><label for="guest-edit-name">Guest name</label><input id="guest-edit-name" maxlength="60" required value="${escapeHtml(guest?.name || '')}"></div><div class="form-field wide"><label for="guest-edit-id">Guest ID</label><input id="guest-edit-id" maxlength="40" required value="${escapeHtml(guest?.id || '')}" ${guest && !canEditGuestId ? 'readonly' : ''}>${guest && canEditGuestId ? '<small class="form-help">Changing this ID updates the guest\'s saved order history.</small>' : ''}</div></div><div class="modal-actions"><button class="modal-cancel" type="button">Cancel</button><button class="modal-submit" type="submit">${guest ? 'Save guest' : 'Add guest'}</button></div></form></div>`;
+  applyIllustratedModalIcons(modal);
   const close = () => { modal.innerHTML = ''; };
   $('.modal-close', modal).addEventListener('click', close);
   $('.modal-cancel', modal).addEventListener('click', close);
@@ -870,21 +1147,30 @@ function openGuestEditor(guestId = '') {
       showToast('Enter the guest name and guest ID.');
       return;
     }
-    if (!guest && state.guests.some(entry => entry.id.toLowerCase() === updatedGuestId.toLowerCase())) {
+    const idChanged = Boolean(guest && guest.id.toLowerCase() !== updatedGuestId.toLowerCase());
+    const nextGuestId = guest && !idChanged ? guest.id : updatedGuestId;
+    if (state.guests.some(entry => entry !== guest && entry.id.toLowerCase() === nextGuestId.toLowerCase())) {
       showToast('That guest ID is already in the guest history.');
       return;
     }
     const previousState = structuredCloneSafe(state);
     if (guest) {
+      const previousGuestId = guest.id;
       guest.name = name;
-      recordStaffActivity(currentStaff, 'updated guest ID', updatedGuestId);
+      if (idChanged) {
+        guest.id = nextGuestId;
+        state.orders = state.orders.map(order => order.guestId?.toLowerCase() === previousGuestId.toLowerCase()
+          ? { ...order, guestId: nextGuestId, guest: name }
+          : order);
+      }
+      recordStaffActivity(currentStaff, 'updated guest record for', nextGuestId);
     } else {
-      state.guests.push({ id: updatedGuestId, name });
-      recordStaffActivity(currentStaff, 'added guest ID', updatedGuestId);
+      state.guests.push({ id: nextGuestId, name });
+      recordStaffActivity(currentStaff, 'added guest ID', nextGuestId);
     }
     if (!await commitState(previousState)) return;
     close();
-    showToast(guest ? `Guest ID ${updatedGuestId} updated.` : `Guest ID ${updatedGuestId} added to guest history.`);
+    showToast(guest ? `Guest record ${nextGuestId} updated.` : `Guest ID ${nextGuestId} added to guest history.`);
   });
 }
 
@@ -898,6 +1184,7 @@ function openMenuEditor(itemId = '') {
   const modal = $('#modal-root');
   const existing = item || { id: '', name: '', category: 'Food', description: '', image: 'assets/images/naan.png', type: 'Food', vegetarian: false, active: true };
   modal.innerHTML = `<div class="modal-backdrop" data-close-modal><form class="modal-card" id="menu-edit-form"><div class="modal-heading"><div><h2>${item ? 'Edit menu item' : 'Add menu item'}</h2><p>Food and drinks remain complimentary. Use a PNG image (maximum 2 MB).</p></div><button class="modal-close" type="button" aria-label="Close dialog">×</button></div><div class="form-grid"><div class="form-field"><label for="menu-edit-name">Name</label><input id="menu-edit-name" maxlength="80" required value="${escapeHtml(existing.name)}"></div><div class="form-field"><label for="menu-edit-category">Category</label><input id="menu-edit-category" maxlength="40" required value="${escapeHtml(existing.category)}"></div><div class="form-field wide"><label for="menu-edit-description">Description</label><textarea id="menu-edit-description" maxlength="240">${escapeHtml(existing.description)}</textarea></div><div class="form-field"><label for="menu-edit-type">Type</label><select id="menu-edit-type"><option value="Food" ${existing.type === 'Food' ? 'selected' : ''}>Food</option><option value="Alcoholic" ${existing.type === 'Alcoholic' ? 'selected' : ''}>Alcoholic drink</option><option value="Non-alcoholic" ${existing.type === 'Non-alcoholic' ? 'selected' : ''}>Non-alcoholic drink</option></select></div><div class="form-field"><label for="menu-edit-image">PNG image</label><input id="menu-edit-image" type="file" accept="image/png,.png"><small class="form-help">${item ? 'Leave blank to keep the current image.' : 'Upload an image or use the included naan image.'}</small></div><label class="form-field menu-availability-field"><span>Availability</span><span><input id="menu-edit-active" type="checkbox" ${existing.active !== false ? 'checked' : ''}> Available to order</span></label></div><div class="modal-actions"><button class="modal-cancel" type="button">Cancel</button><button class="modal-submit" type="submit">Save menu item</button></div></form></div>`;
+  applyIllustratedModalIcons(modal);
   let selectedImage = '';
   const preview = document.createElement('img');
   preview.className = 'menu-editor-preview';
@@ -955,6 +1242,7 @@ function openMenuEditor(itemId = '') {
     if (!item) state.menu.push(updated);
     else state.menu = state.menu.map(entry => entry.id === item.id ? updated : entry);
     menuItems = state.menu;
+    recordStaffActivity(currentStaff, item ? 'updated menu item' : 'added menu item', name);
     if (!await commitState(previousState)) return;
     close();
     showToast(`Menu item "${name}" saved.`);
@@ -970,13 +1258,19 @@ function openOrderModal(preselectedTable) {
     showToast('No tables are configured for this restaurant.');
     return;
   }
-  const defaultTable = state.tables.find(table => table.status === 'available') || state.tables[0];
+  const tables = sortedTables();
+  const defaultTable = tables[0];
   const selectedTableId = Number(preselectedTable) || defaultTable.id;
-  const tableOptions = state.tables.map(table => `<option value="${table.id}" ${table.id === selectedTableId ? 'selected' : ''}>${escapeHtml(tableDisplayName(table))} · ${tableStatusLabel(table.status)}</option>`).join('');
+  const tableOptions = tables.map(table => `<option value="${table.id}" ${table.id === selectedTableId ? 'selected' : ''}>${escapeHtml(tableDisplayName(table))}</option>`).join('');
   const guestOptions = state.guests.map((guest, index) => `<option value="${index}">${escapeHtml(guest.name)} · ID ${escapeHtml(guest.id)}</option>`).join('');
   const menuOptions = menuItems.filter(item => item.active !== false).map(item => `<label class="modal-item-row"><span>${escapeHtml(item.name)} <small class="complimentary-tag">Complimentary</small></span><input type="number" min="0" max="20" value="0" data-order-qty="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.name)} quantity"></label>`).join('');
   $('#modal-root').innerHTML = `<div class="modal-backdrop" data-close-modal><form class="modal-card" id="new-order-form"><div class="modal-heading"><div><h2>Start a new order</h2><p>Select a returning guest or add a new guest ID. Orders are recorded separately even at the same table.</p></div><button class="modal-close" type="button" aria-label="Close dialog">×</button></div><div class="form-grid"><div class="form-field"><label for="order-table">Table</label><select id="order-table" required>${tableOptions}</select></div><div class="form-field"><label for="order-existing-guest">Guest record</label><select id="order-existing-guest"><option value="new">＋ Add a new guest</option>${guestOptions}</select></div><div class="form-field"><label for="order-guest">Guest name</label><input id="order-guest" name="guest" placeholder="e.g. Ananya Shah" required maxlength="60"></div><div class="form-field"><label for="order-guest-id">Guest ID</label><input id="order-guest-id" name="guestId" placeholder="Guest ID" required maxlength="40"></div><div class="form-field wide"><label>Complimentary menu items · set quantity</label><div class="modal-items">${menuOptions}</div></div><div class="form-field wide age-verify-field"><label for="order-age-verified"><input id="order-age-verified" type="checkbox"> If this order includes alcohol, I have confirmed the guest is legally permitted to receive it.</label></div><div class="form-field wide"><label for="order-note">Kitchen note <span style="font-weight:400;color:#a1a2af">(optional)</span></label><textarea id="order-note" maxlength="160" placeholder="Allergies, spice preference, or special requests"></textarea></div></div><div class="modal-actions"><button class="modal-cancel" type="button">Cancel</button><button class="modal-submit" type="submit">Send complimentary order →</button></div></form></div>`;
   const modal = $('#modal-root');
+  applyIllustratedModalIcons(modal);
+  $('#order-existing-guest option[value="new"]', modal).textContent = 'Add a new guest';
+  const orderSubmitButton = $('.modal-submit', modal);
+  orderSubmitButton.textContent = 'Send complimentary order ';
+  orderSubmitButton.insertAdjacentHTML('beforeend', illustratedIcon('arrow'));
   const close = () => { modal.innerHTML = ''; };
   $('.modal-close', modal).addEventListener('click', close);
   $('.modal-cancel', modal).addEventListener('click', close);
@@ -1003,10 +1297,11 @@ function openOrderModal(preselectedTable) {
     if (!guest || !guestId || !items.length) { showToast('Enter the guest name and ID, and select at least one item.'); return; }
     if (alcoholicItems && !ageVerified) { showToast('Confirm the guest is legally permitted to receive alcohol before submitting this order.'); return; }
     const table = state.tables.find(entry => entry.id === tableId);
-    if (!table) { showToast('That table is no longer available.'); close(); return; }
+    if (!table) { showToast('That table is no longer configured.'); close(); return; }
     const previousState = structuredCloneSafe(state);
     const selectedGuestIndex = $('#order-existing-guest', modal).value;
     let guestRecord = selectedGuestIndex === 'new' ? null : state.guests[Number(selectedGuestIndex)];
+    let addedGuestRecord = false;
     if (guestRecord) {
       if (guestRecord.id !== guestId || guestRecord.name !== guest) {
         showToast('Choose a guest ID from the list or add a new guest.');
@@ -1014,28 +1309,25 @@ function openOrderModal(preselectedTable) {
       }
     } else {
       guestRecord = state.guests.find(entry => entry.id.toLowerCase() === guestId.toLowerCase());
-      if (guestRecord) {
-        showToast('That guest ID already exists. Select it from the guest record list.');
-        return;
+      if (!guestRecord) {
+        guestRecord = { id: guestId, name: guest };
+        state.guests.push(guestRecord);
+        addedGuestRecord = true;
       }
-      guestRecord = { id: guestId, name: guest };
-      state.guests.push(guestRecord);
     }
-    if (table.status === 'available') {
-      table.status = 'occupied';
-      table.seatedAt = Date.now();
-    }
-    table.staffName = staffName;
-    table.staffId = staffId;
-    table.staffRole = staffRole;
     const sequence = Math.max(1042, ...state.orders.map(order => Number(order.id.replace(/\D/g, '')) || 0)) + 1;
     const order = { id: `BD-${sequence}`, table: tableId, guest: guestRecord.name, guestId: guestRecord.id, staffName, staffId, staffRole, ageVerified, items, status: 'preparing', created: Date.now(), note: $('#order-note', modal).value.trim(), kitchenActions: [], servedBy: null };
     state.orders.unshift(order);
-    if (selectedGuestIndex === 'new') recordStaffActivity(currentStaff, 'added guest ID', guestRecord.id);
-    recordStaffActivity(currentStaff, 'sent a complimentary order to the kitchen for', `Table ${tableId}`);
+    const hasKitchenItems = orderHasKitchenItems(order);
+    if (addedGuestRecord) recordStaffActivity(currentStaff, 'added guest ID', guestRecord.id);
+    if (hasKitchenItems) {
+      recordStaffActivity(currentStaff, 'sent a complimentary order to the kitchen for', tableDisplayNameForId(tableId));
+    }
     if (!await commitState(previousState)) return;
     close();
-    showToast(`Complimentary order #${order.id} sent to the kitchen.`);
+    showToast(hasKitchenItems
+      ? `Complimentary order #${order.id} sent to the kitchen.`
+      : `Order #${order.id} saved. Drinks were not sent to the kitchen.`);
   });
 }
 
@@ -1044,48 +1336,71 @@ function openTableDetails(tableId) {
   if (!table) return;
   const orders = state.orders.filter(order => order.table === table.id);
   const modal = $('#modal-root');
-  const action = table.status === 'occupied'
-    ? `<button class="modal-cancel" type="button" data-clear-table="${table.id}">Mark available</button><button class="modal-submit" type="button" data-add-order="${table.id}">＋ Add order</button>`
-    : `<button class="modal-submit" type="button" data-add-order="${table.id}">Start order</button>`;
   const layoutImage = tableLayoutUrls.get(table.id) || tableLayoutPath(table.layoutType || defaultTableLayoutType(table.id));
   const selectedLayoutType = table.layoutType || defaultTableLayoutType(table.id);
   const hasCustomLayout = tableLayoutUrls.has(table.id);
-  modal.innerHTML = `<div class="modal-backdrop" data-close-modal><section class="modal-card"><div class="modal-heading"><div><h2>${escapeHtml(tableDisplayName(table))}</h2><p>${tableStatusLabel(table.status)} · ${escapeHtml(table.staffRole ? `${table.staffRole} ${table.staffName} · ID ${table.staffId || 'not recorded'}` : 'Staff not assigned')}</p></div><button class="modal-close" type="button" aria-label="Close dialog">×</button></div><div class="table-detail"><div class="form-grid table-settings-form"><div class="form-field"><label for="table-display-number">Displayed table number</label><input id="table-display-number" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" value="${escapeHtml(table.displayNumber || table.id)}" required></div><div class="form-field"><label for="table-display-name">Table name (optional)</label><input id="table-display-name" maxlength="60" placeholder="e.g. Garden patio" value="${escapeHtml(table.name || '')}"></div><div class="form-field"><label for="table-layout-type">Table type</label><select id="table-layout-type">${tableLayoutTypes.map(type => `<option value="${type}" ${selectedLayoutType === type ? 'selected' : ''}>${type[0].toUpperCase()}${type.slice(1)}</option>`).join('')}</select></div><div class="form-field wide"><button class="secondary-button" type="button" data-save-table-settings="${table.id}">Save table details</button><small class="form-help">The displayed number and name are editable. A stable internal ID keeps order history linked.</small></div></div><div class="detail-row"><span>Time at table</span><strong>${table.status === 'occupied' ? escapeHtml(elapsedLabel(table.seatedAt)) : '—'}</strong></div><div class="detail-row"><span>Order history</span><strong>${orders.length} orders</strong></div>${orders.length ? `<ul class="detail-list">${orders.map(order => `<li><span>#${escapeHtml(order.id)} · ${escapeHtml(order.guest)} · ${statusLabel(order.status)}</span><strong>${order.items.reduce((sum, item) => sum + item.qty, 0)} items</strong>${order.status === 'ready' ? `<button class="table-order-serve" type="button" data-order-action="served" data-order-id="${escapeHtml(order.id)}">Mark served</button>` : ''}${['preparing', 'ready'].includes(order.status) ? `<button class="table-order-serve" type="button" data-order-action="cancel" data-order-id="${escapeHtml(order.id)}">Cancel</button>` : ''}</li>`).join('')}</ul>` : '<p style="margin:0;color:#9a9caa;font-size:12px">No order history for this table.</p>'}<section class="table-layout-editor" aria-label="Table layout image"><div class="table-layout-heading"><div><strong>Table layout photo</strong><small>Choose a built-in type or upload a custom image.</small></div><img class="table-layout-preview" src="${layoutImage}" alt="${escapeHtml(tableDisplayName(table))} layout"></div><div class="table-layout-actions"><label class="layout-upload-button" for="table-layout-upload-${table.id}">Upload image</label><input id="table-layout-upload-${table.id}" class="table-layout-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" data-table-layout="${table.id}" aria-label="Upload a layout image for ${escapeHtml(tableDisplayName(table))}"><button class="layout-reset-button" type="button" data-reset-table-layout="${table.id}" ${hasCustomLayout ? '' : 'hidden'}>Use selected type</button></div><small class="table-layout-hint">PNG, JPG, WebP, GIF, or AVIF · maximum 4 MB · custom images are saved in this browser</small></section></div><div class="modal-actions"><button class="modal-cancel" type="button">Close</button>${action}</div></section></div>`;
-  const close = () => { modal.innerHTML = ''; };
+  const canEditTable = currentStaff?.role === 'Admin';
+  const tableSettings = canEditTable
+    ? `<div class="form-grid table-settings-form"><div class="form-field"><label for="table-display-number">Displayed table number (optional)</label><input id="table-display-number" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" value="${escapeHtml(tableDisplayNumber(table))}"></div><div class="form-field"><label for="table-display-name">Table name</label><input id="table-display-name" maxlength="60" placeholder="e.g. Baccarat" value="${escapeHtml(table.name || '')}" required></div><div class="form-field"><label for="table-layout-type">Table type</label><select id="table-layout-type">${tableLayoutTypes.map(type => `<option value="${type}" ${selectedLayoutType === type ? 'selected' : ''}>${type[0].toUpperCase()}${type.slice(1)}</option>`).join('')}</select></div><div class="form-field wide"><small class="form-help">The table number is optional. When provided, it appears after the name, like "Baccarat 1". The internal ID keeps order history linked.</small></div></div>`
+    : '';
+  const orderHistory = orders.length
+    ? `<ul class="detail-list">${orders.map(order => `<li><span>#${escapeHtml(order.id)} · ${escapeHtml(order.guest)} · ${statusLabel(order.status)}</span><strong>${order.items.reduce((sum, item) => sum + item.qty, 0)} items</strong>${order.status === 'ready' ? `<button class="table-order-serve" type="button" data-order-action="served" data-order-id="${escapeHtml(order.id)}">Mark served</button>` : ''}</li>`).join('')}</ul>`
+    : '<p style="margin:0;color:#9a9caa;font-size:12px">No order history for this table.</p>';
+  const layoutEditor = `<section class="table-layout-editor" aria-label="Table layout image"><div class="table-layout-heading"><div><strong>Table layout photo</strong>${canEditTable ? '<small>Choose a built-in type or upload a custom image.</small>' : ''}</div><img class="table-layout-preview" src="${layoutImage}" alt="${escapeHtml(tableDisplayName(table))} layout"></div>${canEditTable ? `<div class="table-layout-actions"><label class="layout-upload-button" for="table-layout-upload-${table.id}">Upload image</label><input id="table-layout-upload-${table.id}" class="table-layout-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" data-table-layout="${table.id}" aria-label="Upload a layout image for ${escapeHtml(tableDisplayName(table))}"><button class="layout-reset-button" type="button" data-reset-table-layout="${table.id}" ${hasCustomLayout ? '' : 'hidden'}>Use selected type</button></div><small class="table-layout-hint">PNG, JPG, WebP, GIF, or AVIF · maximum 4 MB · custom images are saved in this browser</small>` : ''}</section>`;
+  modal.innerHTML = `<div class="modal-backdrop" data-close-modal><section class="modal-card"><div class="modal-heading"><div><h2>${escapeHtml(tableDisplayName(table))}</h2></div><button class="modal-close" type="button" aria-label="Close dialog">×</button></div><div class="table-detail">${tableSettings}<div class="detail-row"><span>Order history</span><strong>${orders.length} orders</strong></div>${orderHistory}${layoutEditor}</div><div class="modal-actions"><button class="modal-cancel" type="button">Close</button>${canEditTable ? `<button class="secondary-button" type="button" data-delete-table="${table.id}">Delete table</button><button class="modal-submit" type="button" data-save-table-settings="${table.id}">Save changes</button>` : ''}</div></section></div>`;
+  applyIllustratedModalIcons(modal);
+  let pendingLayoutImage = null;
+  let previewUrl = '';
+  let resetCustomLayout = false;
+  const close = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    modal.innerHTML = '';
+  };
   $('.modal-close', modal).addEventListener('click', close);
   $('.modal-cancel', modal).addEventListener('click', close);
   $('.modal-backdrop', modal).addEventListener('click', event => { if (event.target === event.currentTarget) close(); });
-  $('[data-add-order]', modal)?.addEventListener('click', () => { close(); openOrderModal(table.id); });
-  $('[data-clear-table]', modal)?.addEventListener('click', async () => {
-    if (!window.confirm(`Mark ${tableDisplayName(table)} available? Guest and order history will be kept.`)) return;
-    const previousState = structuredCloneSafe(state);
-    table.status = 'available';
-    table.staffName = '';
-    table.staffId = '';
-    table.staffRole = '';
-    delete table.seatedAt;
-    recordStaffActivity(currentStaff, 'marked the table available at', tableDisplayName(table));
-    if (!await commitState(previousState)) return;
-    close();
-    showToast(`${tableDisplayName(table)} is available.`);
-  });
-  $('[data-save-table-settings]', modal).addEventListener('click', async () => {
+  $('[data-save-table-settings]', modal)?.addEventListener('click', async () => {
+    if (currentStaff?.role !== 'Admin') {
+      showToast('Only administrators can change table details.');
+      return;
+    }
     const displayNumber = $('#table-display-number', modal).value.trim();
-    if (!/^\d{1,12}$/.test(displayNumber)) {
+    const name = $('#table-display-name', modal).value.trim();
+    if (displayNumber && !/^\d{1,12}$/.test(displayNumber)) {
       showToast('Enter a displayed table number using 1–12 digits.');
       return;
     }
-    if (state.tables.some(entry => entry.id !== table.id && (entry.displayNumber || String(entry.id)) === displayNumber)) {
-      showToast('That displayed table number is already in use.');
+    if (!name) {
+      showToast('Enter a name for this table.');
+      return;
+    }
+    if (state.tables.some(entry => entry.id !== table.id &&
+        tableDisplayIdentity(entry.name, tableDisplayNumber(entry)) === tableDisplayIdentity(name, displayNumber))) {
+      showToast('A table with that name and number already exists.');
       return;
     }
     const previousState = structuredCloneSafe(state);
-    const previousLayoutType = table.layoutType || defaultTableLayoutType(table.id);
+    const previousName = tableDisplayName(table);
+    const previousLayoutType = table.layoutType;
     table.displayNumber = displayNumber;
-    table.name = $('#table-display-name', modal).value.trim();
+    table.name = name;
     table.layoutType = $('#table-layout-type', modal).value;
+    if (previousName !== tableDisplayName(table) || previousLayoutType !== table.layoutType) {
+      recordStaffActivity(currentStaff, 'updated table details for', tableDisplayName(table));
+    }
     if (!await commitState(previousState)) return;
-    if (previousLayoutType !== table.layoutType && tableLayoutUrls.has(table.id)) {
+    if (pendingLayoutImage) {
+      try {
+        await writeSavedTableLayout(table.id, pendingLayoutImage);
+      } catch (error) {
+        console.error(`Unable to save the custom layout for Table ${table.id}.`, error);
+        showToast(error.message || 'The table details were saved, but the custom image could not be saved.');
+        return;
+      }
+      const previousUrl = tableLayoutUrls.get(table.id);
+      if (previousUrl?.startsWith('blob:')) URL.revokeObjectURL(previousUrl);
+      tableLayoutUrls.set(table.id, URL.createObjectURL(pendingLayoutImage));
+    } else if (resetCustomLayout) {
       try {
         await deleteSavedTableLayout(table.id);
       } catch (error) {
@@ -1097,47 +1412,188 @@ function openTableDetails(tableId) {
       if (previousUrl?.startsWith('blob:')) URL.revokeObjectURL(previousUrl);
       tableLayoutUrls.delete(table.id);
     }
-    openTableDetails(table.id);
-    showToast(`${tableDisplayName(table)} details saved.`);
+    close();
+    renderAll();
+    showToast(`${tableDisplayName(state.tables.find(entry => entry.id === table.id) || table)} details saved.`);
   });
-  $('[data-table-layout]', modal).addEventListener('change', event => {
+  $('[data-delete-table]', modal)?.addEventListener('click', async () => {
+    if (currentStaff?.role !== 'Admin') {
+      showToast('Only administrators can delete tables.');
+      return;
+    }
+    const orderCount = state.orders.filter(order => order.table === table.id).length;
+    const confirmation = orderCount
+      ? `Delete ${tableDisplayName(table)} and permanently delete its ${orderCount} order${orderCount === 1 ? '' : 's'}? This cannot be undone.`
+      : `Delete ${tableDisplayName(table)}? This cannot be undone.`;
+    if (!window.confirm(confirmation)) return;
+
+    const previousState = structuredCloneSafe(state);
+    state.tables = state.tables.filter(entry => entry.id !== table.id);
+    state.orders = state.orders.filter(order => order.table !== table.id);
+    recordStaffActivity(currentStaff, 'deleted table', tableDisplayName(table));
+    if (!await commitState(previousState)) return;
+    close();
+    const previousUrl = tableLayoutUrls.get(table.id);
+    if (previousUrl?.startsWith('blob:')) URL.revokeObjectURL(previousUrl);
+    tableLayoutUrls.delete(table.id);
+    try {
+      await deleteSavedTableLayout(table.id);
+    } catch (error) {
+      console.error(`Unable to remove the saved layout for deleted table ${table.id}.`, error);
+      showToast(error.message || 'The table and its orders were deleted, but its saved image could not be removed.');
+      return;
+    }
+    showToast(`${tableDisplayName(table)} and its order history deleted.`);
+  });
+  $('[data-table-layout]', modal)?.addEventListener('change', event => {
     const input = event.currentTarget;
     const file = input.files?.[0];
     if (!file) return;
     inspectTableImage(file)
-      .then(() => writeSavedTableLayout(table.id, file))
       .then(() => {
-        const previousUrl = tableLayoutUrls.get(table.id);
-        if (previousUrl?.startsWith('blob:')) URL.revokeObjectURL(previousUrl);
-        tableLayoutUrls.set(table.id, URL.createObjectURL(file));
-        renderAll();
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        pendingLayoutImage = file;
+        resetCustomLayout = false;
+        previewUrl = URL.createObjectURL(file);
         const preview = $('.table-layout-preview', modal);
-        if (preview) preview.src = tableLayoutUrls.get(table.id);
+        if (preview) preview.src = previewUrl;
         const resetButton = $('[data-reset-table-layout]', modal);
         if (resetButton) resetButton.hidden = false;
         input.value = '';
-        showToast(`${tableDisplayName(table)} image saved in this browser.`);
       })
       .catch(error => {
-        console.error(`Unable to load or save the layout image for Table ${table.id}.`, error);
-        showToast(error.message || 'Could not save this table layout.');
+        console.error(`Unable to preview the layout image for Table ${table.id}.`, error);
+        showToast(error.message || 'Could not use this table layout image.');
         input.value = '';
       });
   });
-  $('[data-reset-table-layout]', modal).addEventListener('click', () => {
-    deleteSavedTableLayout(table.id)
+  $('[data-reset-table-layout]', modal)?.addEventListener('click', () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = '';
+    pendingLayoutImage = null;
+    resetCustomLayout = hasCustomLayout;
+    $('.table-layout-preview', modal).src = tableLayoutPath($('#table-layout-type', modal).value);
+    $('[data-reset-table-layout]', modal).hidden = true;
+    showToast('The selected table type will be saved when you click Save changes.');
+  });
+}
+
+function addTable() {
+  if (currentStaff?.role !== 'Admin') {
+    showToast('Only administrators can add tables.');
+    return;
+  }
+  if (state.tables.length >= 200) {
+    showToast('This restaurant has reached the 200-table limit.');
+    return;
+  }
+
+  const tableId = Math.max(0, ...state.tables.map(table => table.id)) + 1;
+  if (!Number.isSafeInteger(tableId)) {
+    showToast('Could not generate a safe ID for the new table.');
+    return;
+  }
+  const usedDisplayNumbers = new Set(state.tables.map(tableDisplayNumber));
+  let displayNumber = 1;
+  while (usedDisplayNumbers.has(String(displayNumber))) displayNumber += 1;
+  if (!Number.isSafeInteger(displayNumber) || displayNumber > 999999999999) {
+    showToast('Could not generate an available number for the new table.');
+    return;
+  }
+
+  const modal = $('#modal-root');
+  const defaultLayoutType = defaultTableLayoutType(tableId);
+  modal.innerHTML = `<div class="modal-backdrop" data-close-modal><form class="modal-card" id="new-table-form"><div class="modal-heading"><div><h2>Add table</h2><p>The table will be created only after you save.</p></div><button class="modal-close" type="button" aria-label="Close dialog">×</button></div><div class="form-grid"><div class="form-field"><label for="new-table-number">Displayed table number (optional)</label><input id="new-table-number" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" value="${displayNumber}"></div><div class="form-field"><label for="new-table-name">Table name</label><input id="new-table-name" maxlength="60" placeholder="e.g. Baccarat" required></div><div class="form-field"><label for="new-table-type">Table type</label><select id="new-table-type">${tableLayoutTypes.map(type => `<option value="${type}" ${type === defaultLayoutType ? 'selected' : ''}>${type[0].toUpperCase()}${type.slice(1)}</option>`).join('')}</select></div><div class="form-field wide"><label for="new-table-image">Custom table image (optional)</label><input id="new-table-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"><small class="form-help">Use the selected built-in type or choose a PNG, JPG, WebP, GIF, or AVIF image up to 4 MB.</small></div><div class="form-field wide"><img class="table-layout-preview" src="${tableLayoutPath(defaultLayoutType)}" alt="New table layout preview"></div></div><div class="modal-actions"><button class="modal-cancel" type="button">Cancel</button><button class="modal-submit" type="submit">Save table</button></div></form></div>`;
+  applyIllustratedModalIcons(modal);
+  let selectedImage = null;
+  let previewUrl = '';
+  const close = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    modal.innerHTML = '';
+  };
+  $('.modal-close', modal).addEventListener('click', close);
+  $('.modal-cancel', modal).addEventListener('click', close);
+  $('.modal-backdrop', modal).addEventListener('click', event => { if (event.target === event.currentTarget) close(); });
+  $('#new-table-type', modal).addEventListener('change', event => {
+    if (!selectedImage) $('.table-layout-preview', modal).src = tableLayoutPath(event.currentTarget.value);
+  });
+  $('#new-table-image', modal).addEventListener('change', event => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    if (!file) return;
+    inspectTableImage(file)
       .then(() => {
-        const previousUrl = tableLayoutUrls.get(table.id);
-        if (previousUrl?.startsWith('blob:')) URL.revokeObjectURL(previousUrl);
-        tableLayoutUrls.delete(table.id);
-        renderAll();
-        openTableDetails(table.id);
-        showToast(`${tableDisplayName(table)} is using its selected type.`);
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        selectedImage = file;
+        previewUrl = URL.createObjectURL(file);
+        $('.table-layout-preview', modal).src = previewUrl;
+        input.value = '';
       })
       .catch(error => {
-        console.error(`Unable to restore the default layout for Table ${table.id}.`, error);
-        showToast(error.message || 'Could not restore the default table layout.');
+        console.error('Unable to preview the new table image.', error);
+        showToast(error.message || 'Could not use this table layout image.');
+        input.value = '';
       });
+  });
+  $('#new-table-form', modal).addEventListener('submit', async event => {
+    event.preventDefault();
+    if (currentStaff?.role !== 'Admin') {
+      showToast('Only administrators can add tables.');
+      return;
+    }
+    const saveButton = $('.modal-submit', modal);
+    saveButton.disabled = true;
+    const name = $('#new-table-name', modal).value.trim();
+    const nextDisplayNumber = $('#new-table-number', modal).value.trim();
+    if (!name || name.length > 60) {
+      showToast('Enter a table name up to 60 characters.');
+      saveButton.disabled = false;
+      return;
+    }
+    if (nextDisplayNumber && !/^\d{1,12}$/.test(nextDisplayNumber)) {
+      showToast('Enter a displayed table number using 1–12 digits.');
+      saveButton.disabled = false;
+      return;
+    }
+    if (state.tables.some(entry =>
+        tableDisplayIdentity(entry.name, tableDisplayNumber(entry)) === tableDisplayIdentity(name, nextDisplayNumber))) {
+      showToast('A table with that name and number already exists.');
+      saveButton.disabled = false;
+      return;
+    }
+
+    const table = {
+      id: tableId,
+      displayNumber: nextDisplayNumber,
+      name,
+      layoutType: $('#new-table-type', modal).value
+    };
+    try {
+      if (selectedImage) await writeSavedTableLayout(table.id, selectedImage);
+      const previousState = structuredCloneSafe(state);
+      state.tables.push(table);
+      recordStaffActivity(currentStaff, 'added table', tableDisplayName(table));
+      if (!await commitState(previousState)) {
+        if (selectedImage) {
+          try {
+            await deleteSavedTableLayout(table.id);
+          } catch (cleanupError) {
+            console.error(`Unable to remove the unsaved layout for Table ${table.id}.`, cleanupError);
+            showToast('The table was not created, and its temporary image could not be removed.');
+          }
+        }
+        saveButton.disabled = false;
+        return;
+      }
+      if (selectedImage) tableLayoutUrls.set(table.id, URL.createObjectURL(selectedImage));
+      close();
+      renderAll();
+      showToast(`${tableDisplayName(table)} created.`);
+    } catch (error) {
+      console.error('Unable to create the new table.', error);
+      showToast(error.message || 'Could not create the table.');
+      saveButton.disabled = false;
+    }
   });
 }
 
@@ -1148,12 +1604,32 @@ function escapeHtml(value) {
 $$('.nav-item[data-view]').forEach(button => button.addEventListener('click', () => navigate(button.dataset.view)));
 $$('[data-view]').filter(button => !button.classList.contains('nav-item')).forEach(button => button.addEventListener('click', () => navigate(button.dataset.view)));
 $('#staff-logout').addEventListener('click', signOutStaff);
+$('#notification-button').addEventListener('click', async () => {
+  const panel = $('#notification-panel');
+  panel.hidden = !panel.hidden;
+  $('#notification-button').setAttribute('aria-expanded', String(!panel.hidden));
+  if (!panel.hidden) await refreshNotifications(true);
+});
+$('#notification-mark-read').addEventListener('click', markNotificationsRead);
+document.addEventListener('click', event => {
+  if (!event.target.closest('.notification-center')) {
+    $('#notification-panel').hidden = true;
+    $('#notification-button').setAttribute('aria-expanded', 'false');
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    $('#notification-panel').hidden = true;
+    $('#notification-button').setAttribute('aria-expanded', 'false');
+  }
+});
 $('#menu-add-item').addEventListener('click', () => openMenuEditor());
 $('#staff-add-button').addEventListener('click', () => openStaffEditor());
 $('#new-order-button').addEventListener('click', () => openOrderModal());
 $('#new-guest-button').addEventListener('click', () => openGuestEditor());
 $('#guest-add-button').addEventListener('click', () => openGuestEditor());
 $('#floor-new-order').addEventListener('click', () => openOrderModal());
+$('#floor-add-table').addEventListener('click', addTable);
 $('#mobile-menu').addEventListener('click', () => {
   $('#sidebar').classList.toggle('open');
   $('.app-shell').classList.toggle('sidebar-open');
@@ -1199,7 +1675,7 @@ document.addEventListener('click', async event => {
       order.kitchenActions.push({ type: action === 'ready' ? 'ready' : 'started', staffId: currentStaff.id, staffName: currentStaff.name, at: Date.now() });
       order.kitchenActions = order.kitchenActions.slice(-100);
       if (action === 'ready') order.status = 'ready';
-      recordStaffActivity(currentStaff, action === 'ready' ? 'marked the order ready for pickup at' : 'started cooking the order for', `Table ${order.table}`);
+      recordStaffActivity(currentStaff, action === 'ready' ? 'marked the order ready for pickup at' : 'started cooking the order for', tableDisplayNameForId(order.table));
     } else if (action === 'served') {
       if (!currentStaff || isKitchenStaff()) {
         showToast('Only a captain or waiter can mark an order served.');
@@ -1211,7 +1687,7 @@ document.addEventListener('click', async event => {
       }
       order.status = 'served';
       order.servedBy = { staffId: currentStaff.id, staffName: currentStaff.name, role: currentStaff.role, at: Date.now() };
-      recordStaffActivity(currentStaff, 'served the order at', `Table ${order.table}`);
+      recordStaffActivity(currentStaff, 'served the order at', tableDisplayNameForId(order.table));
     } else if (action === 'cancel') {
       if (!currentStaff || isKitchenStaff()) {
         showToast('Only captain-side staff or administrators can cancel orders.');
@@ -1224,7 +1700,9 @@ document.addEventListener('click', async event => {
       if (!window.confirm(`Cancel order #${order.id}? It will remain in order history.`)) return;
       order.status = 'cancelled';
       order.cancelledBy = { id: currentStaff.id, name: currentStaff.name, role: currentStaff.role, at: Date.now() };
-      recordStaffActivity(currentStaff, 'cancelled order', `#${order.id} · Table ${order.table}`);
+      if (orderHasKitchenItems(order)) {
+        recordStaffActivity(currentStaff, 'cancelled order', `#${order.id} · ${tableDisplayNameForId(order.table)}`);
+      }
     } else {
       return;
     }
@@ -1246,7 +1724,7 @@ $('#export-guests').addEventListener('click', () => {
   const csv = [headers, ...lines].map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  link.download = 'baadshah-guests.csv';
+  link.download = 'chaudhary-guests.csv';
   link.click();
   URL.revokeObjectURL(link.href);
   showToast('Guest list exported as CSV.');
@@ -1272,7 +1750,7 @@ window.addEventListener('beforeinstallprompt', event => {
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
   installAppButton.hidden = true;
-  showToast('Baadshah Restaurant has been installed.');
+  showToast('Chaudhary Restaurant has been installed.');
 });
 
 installAppButton.hidden = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -1290,22 +1768,29 @@ installAppButton.addEventListener('click', async () => {
   try {
     await installPrompt.prompt();
     const choice = await installPrompt.userChoice;
-    showToast(choice.outcome === 'accepted' ? 'Baadshah Restaurant has been installed.' : 'App installation was dismissed.');
+    showToast(choice.outcome === 'accepted' ? 'Chaudhary Restaurant has been installed.' : 'App installation was dismissed.');
   } catch (error) {
     console.error('Unable to show the app installation prompt.', error);
     showToast('The install prompt could not be opened. Use your browser menu to install the app.');
   }
 });
 
-if ('serviceWorker' in navigator && window.isSecureContext) {
-  navigator.serviceWorker.register('./sw.js?v=8').catch(error => {
+if (!BROWSER_ONLY_MODE && 'serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('./sw.js?v=26').catch(error => {
     console.error('Unable to register the restaurant app service worker.', error);
     showToast('Offline app support could not be started in this browser.');
   });
 }
 
 function updateClock() {
-  $('#current-time').textContent = new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit' }).format(new Date());
+  const now = new Date();
+  $('#current-date').textContent = new Intl.DateTimeFormat([], {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  }).format(now);
+  $('#current-time').textContent = new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit' }).format(now);
 }
 
 updateClock();
@@ -1317,3 +1802,4 @@ setInterval(() => {
   if (activeView === 'kitchen') renderKitchen();
 }, 30000);
 setInterval(syncServerState, 5000);
+setInterval(() => refreshNotifications(), 5000);

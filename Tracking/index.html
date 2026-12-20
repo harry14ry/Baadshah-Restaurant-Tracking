@@ -7,139 +7,298 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="description" content="A calm, clear restaurant and kitchen operations dashboard for Baadshah Casino.">
-    <title>Baadshah Restaurant · Operations</title>
-    <link rel="icon" type="image/png" href="assets/images/baadshah-mark.png">
+    <meta name="description" content="A calm, clear restaurant and kitchen operations dashboard for Chaudhary Restaurant.">
+    <title>Chaudhary Restaurant · Operations</title>
+    <link rel="icon" type="image/png" href="assets/images/chaudhary-logo.png">
     <link rel="apple-touch-icon" href="assets/images/app-icon-180.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="styles.css?v=10">
+    <link rel="stylesheet" href="styles.css?v=18">
   </head>
   <body>
+    <svg class="icon-library" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="icon-purple" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6a8ff"/><stop offset="1" stop-color="#7463d8"/></linearGradient>
+        <linearGradient id="icon-blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9dd9f6"/><stop offset="1" stop-color="#5a91dc"/></linearGradient>
+        <linearGradient id="icon-teal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a7e7d2"/><stop offset="1" stop-color="#42a886"/></linearGradient>
+        <linearGradient id="icon-amber" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe2a1"/><stop offset="1" stop-color="#e99a42"/></linearGradient>
+        <linearGradient id="icon-coral" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc0ae"/><stop offset="1" stop-color="#e97870"/></linearGradient>
+        <linearGradient id="icon-leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bde99e"/><stop offset="1" stop-color="#5ba86e"/></linearGradient>
+        <linearGradient id="icon-cream" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3d4"/><stop offset="1" stop-color="#f2bc68"/></linearGradient>
+      </defs>
+      <symbol id="icon-admin" viewBox="0 0 64 64">
+        <ellipse cx="32" cy="57" rx="19" ry="3" fill="#352a701c"/>
+        <rect x="13" y="10" width="38" height="46" rx="8" fill="url(#icon-purple)"/>
+        <rect x="19" y="17" width="25" height="3" rx="1.5" fill="#fff" opacity=".92"/>
+        <rect x="19" y="25" width="18" height="3" rx="1.5" fill="#e9e5ff"/>
+        <rect x="19" y="33" width="21" height="3" rx="1.5" fill="#e9e5ff"/>
+        <rect x="19" y="41" width="12" height="3" rx="1.5" fill="#e9e5ff"/>
+        <rect x="23" y="5" width="18" height="9" rx="4" fill="#7665cf"/>
+        <circle cx="45" cy="45" r="11" fill="url(#icon-teal)" stroke="#fff" stroke-width="2"/>
+        <path d="m40 45 3.2 3.2 6.3-7" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"/>
+      </symbol>
+      <symbol id="icon-dashboard" viewBox="0 0 64 64">
+        <ellipse cx="32" cy="57" rx="21" ry="3" fill="#352a701c"/>
+        <rect x="8" y="10" width="48" height="43" rx="10" fill="url(#icon-blue)"/>
+        <rect x="14" y="17" width="36" height="26" rx="5" fill="#fff" opacity=".95"/>
+        <path d="M19 36V30M27 36V25M35 36V29M43 36V21" stroke="#8b7ae3" stroke-linecap="round" stroke-width="4"/>
+        <rect x="21" y="47" width="22" height="4" rx="2" fill="#397bbf"/>
+      </symbol>
+      <symbol id="icon-kitchen" viewBox="0 0 64 64">
+        <ellipse cx="32" cy="57" rx="22" ry="3" fill="#352a701c"/>
+        <path d="M16 28a9 9 0 0 1 4-17 11 11 0 0 1 20-1 10 10 0 0 1 9 18H16Z" fill="url(#icon-cream)" stroke="#e9a14b" stroke-width="2"/>
+        <path d="M21 32h22l-3 20H24l-3-20Z" fill="url(#icon-coral)"/>
+        <path d="M18 32h28" stroke="#b65557" stroke-linecap="round" stroke-width="4"/>
+        <path d="M25 25v-5m8 5v-8m8 8v-5" stroke="#fff" stroke-linecap="round" stroke-width="2.5"/>
+        <path d="M26 39h12" stroke="#ffe5dc" stroke-linecap="round" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-floor" viewBox="0 0 64 64">
+        <ellipse cx="32" cy="57" rx="22" ry="3" fill="#352a701c"/>
+        <path d="M15 22h34l-4 9H19l-4-9Z" fill="url(#icon-amber)"/>
+        <path d="M22 31h20l-3 18H25l-3-18Z" fill="#d9934b"/>
+        <path d="M26 49v5m12-5v5" stroke="#9e6734" stroke-linecap="round" stroke-width="3"/>
+        <ellipse cx="32" cy="22" rx="17" ry="5" fill="#fff5df" stroke="#df9e55" stroke-width="2"/>
+        <ellipse cx="32" cy="21" rx="6" ry="2" fill="#91d2b0"/>
+        <path d="M10 26v14m0-14h5m-5 7h5m34-7v14m0-14h5m-5 7h5" stroke="#8b79db" stroke-linecap="round" stroke-width="3"/>
+      </symbol>
+      <symbol id="icon-guests" viewBox="0 0 64 64">
+        <ellipse cx="32" cy="57" rx="23" ry="3" fill="#352a701c"/>
+        <circle cx="24" cy="21" r="9" fill="url(#icon-amber)"/>
+        <circle cx="43" cy="24" r="7" fill="url(#icon-coral)"/>
+        <path d="M8 51c1-11 7-17 16-17s15 6 16 17H8Z" fill="url(#icon-blue)"/>
+        <path d="M35 51c1-8 4-13 10-13s10 5 11 13H35Z" fill="url(#icon-purple)"/>
+        <path d="M19 21c1 3 3 4 5 4 3 0 5-2 6-5" fill="none" stroke="#fff2d6" stroke-linecap="round" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-menu" viewBox="0 0 64 64">
+        <ellipse cx="32" cy="56" rx="21" ry="3" fill="#352a701c"/>
+        <path d="M16 11h29a6 6 0 0 1 6 6v35H21a7 7 0 0 1-7-7V17a6 6 0 0 1 2-6Z" fill="url(#icon-purple)"/>
+        <path d="M21 17h23v28H21a4 4 0 0 1-4-4V21a4 4 0 0 1 4-4Z" fill="#fff" opacity=".96"/>
+        <path d="M25 24h15M25 30h12M25 36h15" stroke="#a297df" stroke-linecap="round" stroke-width="2.5"/>
+        <circle cx="46" cy="44" r="9" fill="url(#icon-amber)" stroke="#fff" stroke-width="2"/>
+        <path d="M42 44h8m-4-4v8" stroke="#fff" stroke-linecap="round" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-settings" viewBox="0 0 64 64">
+        <ellipse cx="32" cy="57" rx="19" ry="3" fill="#352a701c"/>
+        <path d="M27 5h10l2 7.5a21 21 0 0 1 5 2l6.5-3.5 7 12-5.8 5a21 21 0 0 1 0 6l5.8 5-7 12-6.5-3.5a21 21 0 0 1-5 2L37 58.5H27L25 51a21 21 0 0 1-5-2L13.5 52l-7-12 5.8-5a21 21 0 0 1 0-6l-5.8-5 7-12L20 15.5a21 21 0 0 1 5-2L27 5Z" fill="url(#icon-purple)" stroke="#6958c6" stroke-linejoin="round" stroke-width="1.5"/>
+        <circle cx="32" cy="32" r="12" fill="#fff" opacity=".96"/>
+        <circle cx="32" cy="32" r="7" fill="url(#icon-blue)"/>
+        <path d="M29 27a6 6 0 0 1 6-1" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-staff" viewBox="0 0 64 64">
+        <ellipse cx="31" cy="57" rx="21" ry="3" fill="#352a701c"/>
+        <circle cx="25" cy="20" r="9" fill="url(#icon-amber)"/>
+        <path d="M8 50c1-11 7-17 17-17s16 6 17 17H8Z" fill="url(#icon-purple)"/>
+        <rect x="38" y="31" width="18" height="22" rx="5" fill="url(#icon-teal)" stroke="#fff" stroke-width="2"/>
+        <circle cx="47" cy="38" r="3" fill="#fff"/>
+        <path d="M42 46h10" stroke="#fff" stroke-linecap="round" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-orders" viewBox="0 0 64 64">
+        <ellipse cx="32" cy="56" rx="22" ry="3" fill="#352a701c"/>
+        <path d="M11 43h42l-4 8H15l-4-8Z" fill="url(#icon-blue)"/>
+        <path d="M17 41a15 15 0 0 1 30 0H17Z" fill="url(#icon-cream)" stroke="#e7a54e" stroke-width="2"/>
+        <path d="M14 43h36" stroke="#fff" stroke-linecap="round" stroke-width="3"/>
+        <path d="M23 27c-2-4 2-5 0-9m9 9c-2-4 2-5 0-9m9 9c-2-4 2-5 0-9" fill="none" stroke="#9b87df" stroke-linecap="round" stroke-width="2.4"/>
+      </symbol>
+      <symbol id="icon-food" viewBox="0 0 64 64">
+        <ellipse cx="32" cy="55" rx="22" ry="3" fill="#352a701c"/>
+        <path d="M12 33h40a20 20 0 0 1-40 0Z" fill="url(#icon-blue)"/>
+        <ellipse cx="32" cy="32" rx="21" ry="8" fill="#fff" stroke="#9ac8e9" stroke-width="2"/>
+        <ellipse cx="32" cy="32" rx="13" ry="4.5" fill="url(#icon-leaf)"/>
+        <path d="M27 33c3-8 7-8 10-1m-8 0c1-5-1-7-3-8m8 8c0-5 2-7 5-8" fill="none" stroke="#fff5d8" stroke-linecap="round" stroke-width="2"/>
+        <path d="M18 12v13m-4-13v8m8-8v8m28-8v13m0-13c-4 4-4 9 0 10" fill="none" stroke="#8d7bd7" stroke-linecap="round" stroke-width="2"/>
+      </symbol>
+      <symbol id="icon-clock" viewBox="0 0 64 64">
+        <ellipse cx="32" cy="56" rx="18" ry="3" fill="#352a701c"/>
+        <circle cx="32" cy="31" r="22" fill="url(#icon-amber)" stroke="#fff" stroke-width="3"/>
+        <circle cx="32" cy="31" r="16" fill="#fffaf0"/>
+        <path d="M32 19v13l9 5" fill="none" stroke="#d08a3d" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+        <circle cx="32" cy="31" r="2.5" fill="#e69944"/>
+      </symbol>
+      <symbol id="icon-ready" viewBox="0 0 64 64">
+        <ellipse cx="32" cy="56" rx="20" ry="3" fill="#352a701c"/>
+        <path d="M32 7 39 12l9-1 2 9 7 6-4 8 1 9-9 3-5 8-8-4-9 2-4-8-8-4 2-9-3-8 8-5 4-8 9 2Z" fill="url(#icon-teal)"/>
+        <circle cx="32" cy="31" r="14" fill="#fff"/>
+        <path d="m24 31 5 5 11-12" fill="none" stroke="#48a67f" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+      </symbol>
+      <symbol id="icon-alert" viewBox="0 0 64 64">
+        <ellipse cx="32" cy="55" rx="19" ry="3" fill="#352a701c"/>
+        <path d="M15 43c5-5 4-10 5-17a12 12 0 0 1 24 0c1 7 0 12 5 17l-4 4H19l-4-4Z" fill="url(#icon-amber)"/>
+        <path d="M26 50a6 6 0 0 0 12 0" fill="#e88e47"/>
+        <circle cx="47" cy="17" r="9" fill="url(#icon-coral)" stroke="#fff" stroke-width="2"/>
+        <path d="M47 12v6m0 3h.1" stroke="#fff" stroke-linecap="round" stroke-width="2.5"/>
+      </symbol>
+      <symbol id="icon-add" viewBox="0 0 64 64">
+        <ellipse cx="32" cy="56" rx="18" ry="3" fill="#352a701c"/>
+        <circle cx="32" cy="30" r="23" fill="url(#icon-teal)" stroke="#fff" stroke-width="3"/>
+        <path d="M32 18v24M20 30h24" stroke="#fff" stroke-linecap="round" stroke-width="5"/>
+      </symbol>
+      <symbol id="icon-arrow" viewBox="0 0 64 64">
+        <path d="M10 32h40m-16-16 16 16-16 16" fill="none" stroke="url(#icon-purple)" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+      </symbol>
+      <symbol id="icon-down" viewBox="0 0 64 64">
+        <path d="m17 25 15 15 15-15" fill="none" stroke="url(#icon-purple)" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
+      </symbol>
+      <symbol id="icon-search" viewBox="0 0 64 64">
+        <circle cx="27" cy="27" r="17" fill="url(#icon-blue)" stroke="#fff" stroke-width="3"/>
+        <circle cx="27" cy="27" r="10" fill="#fff" opacity=".9"/>
+        <path d="m40 40 14 14" stroke="#697fc6" stroke-linecap="round" stroke-width="8"/>
+      </symbol>
+      <symbol id="icon-export" viewBox="0 0 64 64">
+        <path d="M14 40v10a5 5 0 0 0 5 5h26a5 5 0 0 0 5-5V40" fill="url(#icon-blue)"/>
+        <path d="M32 8v30m-11-11 11 11 11-11" fill="none" stroke="url(#icon-purple)" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
+        <path d="M22 47h20" stroke="#fff" stroke-linecap="round" stroke-width="3"/>
+      </symbol>
+      <symbol id="icon-bars" viewBox="0 0 64 64">
+        <rect x="8" y="10" width="48" height="44" rx="13" fill="url(#icon-purple)"/>
+        <path d="M19 22h26M19 32h26M19 42h26" stroke="#fff" stroke-linecap="round" stroke-width="4"/>
+      </symbol>
+      <symbol id="icon-more" viewBox="0 0 64 64">
+        <circle cx="14" cy="32" r="7" fill="url(#icon-blue)"/><circle cx="32" cy="32" r="7" fill="url(#icon-purple)"/><circle cx="50" cy="32" r="7" fill="url(#icon-coral)"/>
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="23" fill="url(#icon-coral)"/>
+        <path d="m23 23 18 18m0-18L23 41" stroke="#fff" stroke-linecap="round" stroke-width="5"/>
+      </symbol>
+      <symbol id="icon-logout" viewBox="0 0 64 64">
+        <path d="M13 10h25a5 5 0 0 1 5 5v9h-8v-6H21v28h14v-6h8v9a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5Z" fill="url(#icon-purple)"/>
+        <path d="M31 32h25m-9-9 9 9-9 9" fill="none" stroke="url(#icon-coral)" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/>
+      </symbol>
+      <symbol id="icon-sparkle" viewBox="0 0 64 64">
+        <path d="M32 5 39 24l20 8-20 8-7 19-8-19-19-8 19-8 8-19Z" fill="url(#icon-amber)"/>
+        <circle cx="50" cy="13" r="5" fill="url(#icon-coral)"/>
+      </symbol>
+      <symbol id="icon-sort" viewBox="0 0 64 64">
+        <path d="M20 10v40m-9-9 9 9 9-9m15 13V14m-9 9 9-9 9 9" fill="none" stroke="url(#icon-purple)" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/>
+      </symbol>
+    </svg>
     <div class="app-shell" id="app-shell" hidden>
       <aside class="sidebar" id="sidebar">
-        <a class="brand" href="#" aria-label="Baadshah Restaurant home">
-          <img class="brand-mark" src="assets/images/baadshah-mark.png" alt="">
-          <span class="brand-copy"><strong>BAADSHAH CASINO</strong><small>RESTAURANT</small></span>
+        <a class="brand" href="#" aria-label="Chaudhary Restaurant home">
+          <img class="brand-mark" src="assets/images/chaudhary-logo.png" alt="">
+          <span class="brand-copy"><strong>Chaudhary</strong><small>RESTAURANT</small></span>
         </a>
-
-        <div class="venue-switcher">
-          <span class="venue-icon">B</span>
-          <span><strong>Baadshah Casino</strong><small>Main restaurant</small></span>
-          <span class="chevron">⌄</span>
-        </div>
 
         <p class="nav-label">WORKSPACE</p>
         <nav class="main-nav" aria-label="Main navigation">
-          <button class="nav-item" data-view="admin" hidden><span class="nav-icon">⚙</span><span>Admin Dashboard</span></button>
-          <button class="nav-item active" data-view="captain"><span class="nav-icon">▦</span><span>Captain Dashboard</span></button>
-          <button class="nav-item" data-view="kitchen"><span class="nav-icon">♨</span><span>Kitchen Display</span><span class="nav-count" id="sidebar-kitchen-count">4</span></button>
-          <button class="nav-item" data-view="floor"><span class="nav-icon">⌗</span><span>Floor &amp; Tables</span></button>
-          <button class="nav-item" data-view="guests"><span class="nav-icon">♙</span><span>Guests</span></button>
-          <button class="nav-item" data-view="menu"><span class="nav-icon">☷</span><span>Menu</span></button>
+          <button class="nav-item" data-view="admin" hidden><svg class="nav-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-admin"></use></svg><span>Admin Dashboard</span></button>
+          <button class="nav-item active" data-view="captain"><svg class="nav-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-dashboard"></use></svg><span>Captain Dashboard</span><span class="nav-count alert-nav-count" id="sidebar-captain-ready-count" title="Unread ready-for-pickup notifications" hidden></span></button>
+          <button class="nav-item" data-view="kitchen"><svg class="nav-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-kitchen"></use></svg><span>Kitchen Display</span><span class="nav-count" id="sidebar-kitchen-count">4</span><span class="nav-count alert-nav-count" id="sidebar-kitchen-order-alert-count" title="Unread new or cancelled order notifications" hidden></span></button>
+          <button class="nav-item" data-view="floor"><svg class="nav-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-floor"></use></svg><span>Floor &amp; Tables</span></button>
+          <button class="nav-item" data-view="guests"><svg class="nav-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-guests"></use></svg><span>Guests</span></button>
+          <button class="nav-item" data-view="menu"><svg class="nav-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-menu"></use></svg><span>Menu</span></button>
         </nav>
 
         <div class="sidebar-bottom">
           <div class="shift-card">
             <div class="shift-top"><span class="live-dot"></span><span>RESTAURANT SERVICE</span><span class="shift-live">24/7</span></div>
-            <strong>Open around the clock</strong>
-            <div class="shift-foot"><span>No fixed service hours</span><span>Always open</span></div>
+            <strong>Created By:</strong>
+            <div class="shift-foot"><strong>Mr. Harry</strong></div>
           </div>
-          <button class="nav-item settings-link" data-view="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
-          <div class="profile-row"><span class="avatar avatar-plum" id="staff-avatar">ST</span><span class="profile-copy"><strong id="staff-name-label">Staff</strong><small id="staff-role-label">Sign in required</small></span><button class="staff-logout" id="staff-logout" type="button" aria-label="Sign out" title="Sign out">↪</button></div>
+          <button class="nav-item settings-link" data-view="settings"><svg class="nav-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-settings"></use></svg><span>Settings</span></button>
+          <div class="profile-row"><span class="avatar avatar-plum" id="staff-avatar">ST</span><span class="profile-copy"><strong id="staff-name-label">Staff</strong><small id="staff-role-label">Sign in required</small></span><button class="staff-logout" id="staff-logout" type="button" aria-label="Sign out" title="Sign out"><svg class="illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-logout"></use></svg></button></div>
         </div>
       </aside>
 
       <main class="main-area">
         <header class="topbar">
-          <div class="topbar-left"><button class="mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button><div class="breadcrumb">Restaurant <span>/</span> <strong id="breadcrumb-current">Captain dashboard</strong></div></div>
+          <div class="topbar-left"><button class="mobile-menu" id="mobile-menu" aria-label="Open navigation"><svg class="illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-bars"></use></svg></button><div class="breadcrumb">Restaurant <span>/</span> <strong id="breadcrumb-current">Captain dashboard</strong></div></div>
           <div class="topbar-right">
-            <div class="service-pill"><span class="live-dot"></span> Open 24/7 <span class="service-separator"></span><span id="current-time">--:--</span></div>
-            <button class="icon-button notification-button" aria-label="Notifications">♧<span class="notification-dot"></span></button>
-            <span class="avatar avatar-plum top-avatar">24/7</span>
+            <div class="service-pill"><span class="live-dot"></span><span id="current-date">--</span><span class="service-separator"></span><span id="current-time">--:--</span></div>
+            <div class="notification-center">
+              <button class="icon-button notification-button" id="notification-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-panel"><svg class="illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-alert"></use></svg><span class="notification-count" id="notification-unread-count" hidden></span></button>
+              <section class="notification-panel" id="notification-panel" aria-label="Notifications" hidden>
+                <header class="notification-heading"><div><strong>Notifications</strong><small>Recent restaurant activity</small></div><button class="notification-mark-read" id="notification-mark-read" type="button" disabled>Mark all read</button></header>
+                <div class="notification-list" id="notification-list"><p class="notification-empty">Loading notifications…</p></div>
+              </section>
+            </div>
+            <span class="avatar avatar-plum top-avatar">ST</span>
           </div>
         </header>
 
         <div class="page-content">
           <section class="view-panel" id="view-admin">
-            <div class="page-heading heading-row"><div><p class="eyebrow">ADMINISTRATION <span class="heading-dot"></span> SERVER CONNECTED</p><h1>Admin dashboard</h1><p class="heading-subtitle">Manage numeric staff IDs, shared restaurant activity, and daily operations.</p></div><button class="primary-button" data-view="menu" type="button">Manage menu →</button></div>
+            <div class="page-heading heading-row"><div><p class="eyebrow">ADMINISTRATION <span class="heading-dot"></span> <span id="admin-connection-label">SERVER CONNECTED</span></p><h1>Admin dashboard</h1><p class="heading-subtitle">Manage numeric staff IDs, shared restaurant activity, and daily operations.</p></div><button class="primary-button" data-view="menu" type="button">Manage Menu <svg class="text-button-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-arrow"></use></svg></button></div>
             <div class="stats-grid">
-              <article class="stat-card"><div class="stat-top"><span>Active staff</span><span class="stat-icon icon-lilac">♙</span></div><div class="stat-main"><strong id="admin-active-staff-total">—</strong><span class="stat-note">staff accounts</span></div><div class="stat-bottom"><span class="status-pip pip-green"></span><span class="stat-foot">Password protected</span></div></article>
-              <article class="stat-card"><div class="stat-top"><span>Occupied tables</span><span class="stat-icon icon-peach">⌗</span></div><div class="stat-main"><strong id="admin-occupied-table-total">0</strong><span class="stat-note">being served</span></div><div class="stat-bottom"><span class="status-pip pip-green"></span><span class="stat-foot">Live floor status</span></div></article>
-              <article class="stat-card"><div class="stat-top"><span>Open orders</span><span class="stat-icon icon-mint">☷</span></div><div class="stat-main"><strong id="admin-open-order-total">0</strong><span class="stat-note">in kitchen or ready</span></div><div class="stat-bottom"><span class="status-pip pip-amber"></span><span class="stat-foot">Complimentary service</span></div></article>
-              <article class="stat-card"><div class="stat-top"><span>Available menu items</span><span class="stat-icon icon-blue">✓</span></div><div class="stat-main"><strong id="admin-menu-item-total">0</strong><span class="stat-note">food and drinks</span></div><div class="stat-bottom"><span class="status-pip pip-green"></span><span class="stat-foot">Editable daily</span></div></article>
+              <article class="stat-card"><div class="stat-top"><span>Active Staff</span><span class="stat-icon icon-lilac"><svg class="illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-staff"></use></svg></span></div><div class="stat-main"><strong id="admin-active-staff-total">—</strong><span class="stat-note">Staff Accounts</span></div><div class="stat-bottom"><span class="status-pip pip-green"></span><span class="stat-foot">Password Protected</span></div></article>
+              <article class="stat-card"><div class="stat-top"><span>Tables</span><span class="stat-icon icon-peach"><svg class="illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-floor"></use></svg></span></div><div class="stat-main"><strong id="admin-table-total">0</strong><span class="stat-note">Configured Tables</span></div><div class="stat-bottom"><span class="stat-foot">Names and Numbers</span></div></article>
+              <article class="stat-card"><div class="stat-top"><span>Open Orders</span><span class="stat-icon icon-mint"><svg class="illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-orders"></use></svg></span></div><div class="stat-main"><strong id="admin-open-order-total">0</strong><span class="stat-note">In Kitchen or Ready</span></div><div class="stat-bottom"><span class="status-pip pip-amber"></span><span class="stat-foot">Complimentary Service</span></div></article>
+              <article class="stat-card"><div class="stat-top"><span>Active Menu Items</span><span class="stat-icon icon-blue"><svg class="illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-food"></use></svg></span></div><div class="stat-main"><strong id="admin-menu-item-total">0</strong><span class="stat-note">Food and Drinks</span></div><div class="stat-bottom"><span class="status-pip pip-green"></span><span class="stat-foot">Editable Daily</span></div></article>
             </div>
             <div class="admin-dashboard-grid">
-              <section class="panel admin-staff-panel" id="staff-management-panel"><div class="panel-heading"><div><h2>Staff accounts</h2><p>Assign each person their manually provided numeric staff ID.</p></div><button class="secondary-button" id="staff-add-button" type="button">＋ Add staff</button></div><div id="staff-list" class="staff-account-list"></div></section>
-              <section class="panel admin-server-panel"><div class="panel-heading"><div><h2>Server &amp; operations</h2><p>Shared data is saved on the restaurant server.</p></div><span class="settings-live"><i class="live-dot"></i> Online</span></div><p id="admin-server-status" class="admin-server-status">Connecting to shared server…</p><div class="settings-divider"></div><div class="admin-quick-links"><button class="secondary-button" data-view="captain" type="button">Open captain dashboard</button><button class="secondary-button" data-view="kitchen" type="button">Open kitchen display</button><button class="secondary-button" data-view="floor" type="button">View floor &amp; tables</button><button class="secondary-button" data-view="guests" type="button">Manage guest IDs</button><button class="secondary-button" data-view="settings" type="button">Workspace settings</button></div><p class="form-help">Administrators can use captain and kitchen workflows, including managing guest IDs and order progress.</p></section>
+              <section class="panel admin-staff-panel" id="staff-management-panel"><div class="panel-heading"><div><h2>Staff Accounts</h2><p>Assign each person their manually provided numeric staff ID.</p></div><button class="secondary-button" id="staff-add-button" type="button"><svg class="button-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-add"></use></svg> Add Staff</button></div><div id="staff-list" class="staff-account-list"></div></section>
+              <section class="panel admin-server-panel" id="admin-server-panel"><div class="panel-heading"><div><h2>Server &amp; Operations</h2><p>Shared data is saved on the restaurant server.</p></div><span class="settings-live"><i class="live-dot"></i> Online</span></div><p id="admin-server-status" class="admin-server-status">Connecting to shared server…</p><div class="settings-divider"></div><div class="admin-quick-links"><button class="secondary-button" data-view="captain" type="button">Open Captain Dashboard</button><button class="secondary-button" data-view="kitchen" type="button">Open Kitchen Display</button><button class="secondary-button" data-view="floor" type="button">View Floor &amp; Tables</button><button class="secondary-button" data-view="guests" type="button">Manage Guest IDs</button><button class="secondary-button" data-view="settings" type="button">Workspace Settings</button></div><p class="form-help">Administrators can use captain and kitchen workflows, including managing guest IDs and order progress.</p></section>
             </div>
-            <section class="panel activity-panel admin-activity-panel"><div class="panel-heading"><div><h2>Recent restaurant activity</h2><p>Latest server-synchronized staff actions</p></div></div><div class="activity-list" id="admin-recent-activity"></div></section>
+            <section class="panel activity-panel admin-activity-panel"><div class="panel-heading"><div><h2>Recent restaurant activity</h2><p id="admin-activity-subtitle">Latest server-synchronized staff actions</p></div></div><div class="activity-list" id="admin-recent-activity"></div></section>
           </section>
 
           <section class="view-panel active" id="view-captain">
             <div class="page-heading heading-row">
-              <div><p class="eyebrow">RESTAURANT OPERATIONS <span class="heading-dot"></span> OPEN 24/7</p><h1>Restaurant overview <span class="wave">✦</span></h1><p class="heading-subtitle">A live view of guest IDs, tables, complimentary orders, and kitchen service.</p></div>
-              <div class="menu-heading-actions"><button class="secondary-button" id="new-guest-button" type="button">＋ Add guest ID</button><button class="primary-button" id="new-order-button" type="button"><span class="button-plus">＋</span> New order</button></div>
+              <div><p class="eyebrow">RESTAURANT OPERATIONS</p><h1>Restaurant overview <svg class="wave illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-sparkle"></use></svg></h1><p class="heading-subtitle">A live view of guest IDs, tables, complimentary orders, and kitchen service.</p></div>
+              <div class="menu-heading-actions"><button class="secondary-button" id="new-guest-button" type="button"><svg class="button-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-add"></use></svg> Add guest ID</button><button class="primary-button" id="new-order-button" type="button"><svg class="button-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-orders"></use></svg> New order</button></div>
             </div>
 
             <div class="stats-grid">
-              <article class="stat-card"><div class="stat-top"><span>Active tables</span><span class="stat-icon icon-lilac">⌗</span></div><div class="stat-main"><strong id="active-table-total">12</strong><span class="stat-note">of 18 tables</span></div><div class="stat-bottom"><span class="mini-track"><i style="width:66%"></i></span><span class="stat-foot">67% occupied</span></div></article>
-              <article class="stat-card"><div class="stat-top"><span>Guest IDs</span><span class="stat-icon icon-peach">♙</span></div><div class="stat-main"><strong id="guest-total">34</strong><span class="stat-note">saved profiles</span></div><div class="stat-bottom"><span class="status-pip pip-green"></span><span class="stat-foot">Shared guest history</span></div></article>
-              <article class="stat-card"><div class="stat-top"><span>Open orders</span><span class="stat-icon icon-mint">☷</span></div><div class="stat-main"><strong id="open-order-total">08</strong><span class="stat-note">in progress</span></div><div class="stat-bottom"><span class="status-pip pip-amber"></span><span class="stat-foot">3 need attention</span></div></article>
-              <article class="stat-card"><div class="stat-top"><span>Complimentary items</span><span class="stat-icon icon-blue">✓</span></div><div class="stat-main"><strong id="complimentary-total">00</strong><span class="stat-note">items requested</span></div><div class="stat-bottom"><span class="status-pip pip-green"></span><span class="stat-foot">No guest charges</span></div></article>
+              <article class="stat-card"><div class="stat-top"><span>Tables</span><span class="stat-icon icon-lilac"><svg class="illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-floor"></use></svg></span></div><div class="stat-main"><strong id="active-table-total">18</strong><span class="stat-note">configured tables</span></div><div class="stat-bottom"><span class="stat-foot">Names and numbers</span></div></article>
+              <article class="stat-card"><div class="stat-top"><span>Guest IDs</span><span class="stat-icon icon-peach"><svg class="illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-guests"></use></svg></span></div><div class="stat-main"><strong id="guest-total">34</strong><span class="stat-note">saved profiles</span></div><div class="stat-bottom"><span class="status-pip pip-green"></span><span class="stat-foot">Shared guest history</span></div></article>
+              <article class="stat-card"><div class="stat-top"><span>Open orders</span><span class="stat-icon icon-mint"><svg class="illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-orders"></use></svg></span></div><div class="stat-main"><strong id="open-order-total">08</strong><span class="stat-note">in progress</span></div><div class="stat-bottom"><span class="status-pip pip-amber"></span><span class="stat-foot">3 need attention</span></div></article>
+              <article class="stat-card"><div class="stat-top"><span>Complimentary items</span><span class="stat-icon icon-blue"><svg class="illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-ready"></use></svg></span></div><div class="stat-main"><strong id="complimentary-total">00</strong><span class="stat-note">items requested</span></div><div class="stat-bottom"><span class="status-pip pip-green"></span><span class="stat-foot">No guest charges</span></div></article>
             </div>
 
             <div class="dashboard-grid">
               <section class="panel table-panel">
-                <div class="panel-heading"><div><h2>Floor overview</h2><p>Live table status across the restaurant</p></div><button class="text-button" data-view="floor">View floor <span>→</span></button></div>
-                <div class="floor-legend"><span><i class="legend-dot dot-occupied"></i>Occupied <b id="legend-occupied">12</b></span><span><i class="legend-dot dot-available"></i>Available <b id="legend-available">6</b></span></div>
+                <div class="panel-heading"><div><h2>Floor overview</h2><p>Table names and layouts across the restaurant</p></div><button class="text-button" data-view="floor">View floor <svg class="text-button-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-arrow"></use></svg></button></div>
                 <div class="table-grid" id="table-grid"></div>
-                <div class="floor-foot"><span><span class="status-pip pip-green"></span> Main dining room</span><span>18 tables · Updated just now</span></div>
+                <div class="floor-foot"><span>Main dining room</span><span>18 tables · Updated just now</span></div>
               </section>
 
               <section class="panel orders-panel">
-                <div class="panel-heading"><div><h2>Live orders</h2><p>Keep an eye on what’s moving</p></div><button class="icon-button small-icon" aria-label="More order options">···</button></div>
+                <div class="panel-heading"><div><h2>Live orders</h2><p>Keep an eye on what’s moving</p></div><button class="icon-button small-icon" aria-label="More order options"><svg class="illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-more"></use></svg></button></div>
                 <div class="order-filters" role="tablist"><button class="filter-chip selected" data-order-filter="all">All <span id="filter-all-count">8</span></button><button class="filter-chip" data-order-filter="preparing">Preparing <span id="filter-preparing-count">3</span></button><button class="filter-chip" data-order-filter="ready">Ready <span id="filter-ready-count">2</span></button></div>
                 <div class="live-order-list" id="live-order-list"></div>
-                <button class="view-orders-button" data-view="kitchen">Open kitchen display <span>→</span></button>
+                <button class="view-orders-button" data-view="kitchen">Open kitchen display <svg class="text-button-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
               </section>
             </div>
 
+            <section class="panel cancellation-panel" id="order-cancellation-panel">
+              <div class="panel-heading"><div><h2>Order cancellations</h2><p>Cancel active orders separately from kitchen progress. Cancelled orders stay in history.</p></div></div>
+              <div class="cancellation-list" id="order-cancellation-list"></div>
+            </section>
+
             <section class="panel activity-panel">
-              <div class="panel-heading activity-heading"><div><h2>Floor activity</h2><p>Latest updates from your team</p></div><button class="text-button" id="activity-see-all">See all <span>→</span></button></div>
+              <div class="panel-heading activity-heading"><div><h2>Floor activity</h2><p>Latest updates from your team</p></div><button class="text-button" id="activity-see-all">See all <svg class="text-button-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-arrow"></use></svg></button></div>
               <div class="activity-list" id="activity-list"></div>
             </section>
-            <footer class="app-footer"><span>BAADSHAH CASINO · RESTAURANT OPERATIONS</span><span>All systems operational <i class="status-pip pip-green"></i></span></footer>
+            <footer class="app-footer"><span>Chaudhary · RESTAURANT OPERATIONS</span><span>All systems operational <i class="status-pip pip-green"></i></span></footer>
           </section>
 
           <section class="view-panel" id="view-kitchen">
             <div class="page-heading heading-row"><div><p class="eyebrow">SERVICE OPERATIONS <span class="heading-dot"></span> LIVE VIEW</p><h1>Kitchen display</h1><p class="heading-subtitle">Incoming tickets, prep status, and ready-to-serve orders.</p></div><div class="kitchen-live"><span class="live-dot"></span> Live updates</div></div>
             <div class="kitchen-summary" id="kitchen-summary"></div>
-            <div class="kitchen-toolbar"><div class="order-filters kitchen-filters" role="tablist"><button class="filter-chip selected" data-kitchen-filter="all">All tickets <span></span></button><button class="filter-chip" data-kitchen-filter="preparing">Preparing <span></span></button><button class="filter-chip" data-kitchen-filter="ready">Ready <span></span></button><button class="filter-chip" data-kitchen-filter="served">Served <span></span></button><button class="filter-chip" data-kitchen-filter="cancelled">Cancelled <span></span></button></div><span class="sort-label">Oldest first&nbsp; ↕</span></div>
+            <div class="kitchen-toolbar"><div class="order-filters kitchen-filters" role="tablist"><button class="filter-chip selected" data-kitchen-filter="all">All tickets <span></span></button><button class="filter-chip" data-kitchen-filter="preparing">Preparing <span></span></button><button class="filter-chip" data-kitchen-filter="ready">Ready <span></span></button><button class="filter-chip" data-kitchen-filter="served">Served <span></span></button><button class="filter-chip" data-kitchen-filter="cancelled">Cancelled <span></span></button></div><span class="sort-label">Oldest first <svg class="sort-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-sort"></use></svg></span></div>
             <div class="kitchen-order-grid" id="kitchen-order-grid"></div>
-            <footer class="app-footer"><span>BAADSHAH CASINO · KITCHEN DISPLAY</span><span>All systems operational <i class="status-pip pip-green"></i></span></footer>
+            <footer class="app-footer"><span>Chaudhary · KITCHEN DISPLAY</span><span>All systems operational <i class="status-pip pip-green"></i></span></footer>
           </section>
 
           <section class="view-panel" id="view-floor">
-            <div class="page-heading heading-row"><div><p class="eyebrow">RESTAURANT OPERATIONS <span class="heading-dot"></span> LIVE FLOOR</p><h1>Floor &amp; tables</h1><p class="heading-subtitle">View occupied and available tables; guest records stay separate from tables.</p></div><button class="primary-button" id="floor-new-order" type="button"><span class="button-plus">＋</span> New order</button></div>
-            <div class="floor-toolbar"><div class="floor-legend"><span><i class="legend-dot dot-occupied"></i>Occupied <b id="floor-occupied">12</b></span><span><i class="legend-dot dot-available"></i>Available <b id="floor-available">6</b></span></div><span class="sort-label">MAIN DINING ROOM &nbsp;⌄</span></div>
+            <div class="page-heading heading-row"><div><p class="eyebrow">RESTAURANT OPERATIONS <span class="heading-dot"></span> LIVE FLOOR</p><h1>Floor &amp; tables</h1><p class="heading-subtitle">View table layouts and orders; administrators manage table details.</p></div><div class="menu-heading-actions"><button class="primary-button" id="floor-new-order" type="button"><svg class="button-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-orders"></use></svg> New order</button><button class="secondary-button" id="floor-add-table" type="button" hidden><svg class="button-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-add"></use></svg> Add table</button></div></div>
+            <div class="floor-toolbar"><span class="sort-label">MAIN DINING ROOM</span></div>
             <div class="floor-large-grid" id="floor-large-grid"></div>
           </section>
 
           <section class="view-panel" id="view-guests">
-            <div class="page-heading heading-row"><div><p class="eyebrow">GUEST EXPERIENCE <span class="heading-dot"></span> OPEN 24/7</p><h1>Guest history</h1><p class="heading-subtitle">Captains and administrators can add guest IDs and select returning guests for orders.</p></div><div class="menu-heading-actions"><button class="secondary-button" id="guest-add-button" type="button">＋ Add guest ID</button><button class="secondary-button" id="export-guests" type="button">↧ &nbsp; Export history</button></div></div>
+            <div class="page-heading heading-row"><div><p class="eyebrow">GUEST EXPERIENCE</p><h1>Guest history</h1><p class="heading-subtitle">Captains and administrators can add guest IDs and select returning guests for orders.</p></div><div class="menu-heading-actions"><button class="secondary-button" id="guest-add-button" type="button"><svg class="button-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-add"></use></svg> Add guest ID</button><button class="secondary-button" id="export-guests" type="button"><svg class="button-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-export"></use></svg> Export history</button></div></div>
             <div class="guest-stats" id="guest-stats"></div>
-            <section class="panel guest-panel"><div class="panel-heading guest-toolbar"><div><h2>Guest ID history</h2><p id="guest-table-subtitle">Guest records are shared on the restaurant server.</p></div><label class="search-box">⌕ <input id="guest-search" type="search" placeholder="Search guest name, ID, or table…" aria-label="Search guest history"></label></div><div class="table-scroll"><table class="guest-table"><thead><tr><th>GUEST NAME</th><th>GUEST ID</th><th>LAST TABLE</th><th>LATEST ORDER</th><th>NOTES</th><th>ACTION</th></tr></thead><tbody id="guest-table-body"></tbody></table></div></section>
+            <section class="panel guest-panel"><div class="panel-heading guest-toolbar"><div><h2>Guest ID history</h2><p id="guest-table-subtitle">Guest records are shared on the restaurant server.</p></div><label class="search-box"><svg class="search-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-search"></use></svg><input id="guest-search" type="search" placeholder="Search guest name, ID, or table…" aria-label="Search guest history"></label></div><div class="table-scroll"><table class="guest-table"><thead><tr><th>GUEST NAME</th><th>GUEST ID</th><th>LAST TABLE</th><th>LATEST ORDER</th><th>NOTES</th><th>ACTION</th></tr></thead><tbody id="guest-table-body"></tbody></table></div></section>
           </section>
 
           <section class="view-panel" id="view-menu">
-            <div class="page-heading heading-row"><div><p class="eyebrow">RESTAURANT OPERATIONS <span class="heading-dot"></span> COMPLIMENTARY</p><h1>Food &amp; drinks</h1><p class="heading-subtitle">Complimentary food, water, soft drinks, energy drinks, and alcoholic beverages.</p></div><div class="menu-heading-actions"><span class="menu-open-pill"><i class="status-pip pip-green"></i> Available 24/7</span><button class="primary-button" id="menu-add-item" type="button" hidden>＋ Add menu item</button></div></div>
+            <div class="page-heading heading-row"><div><p class="eyebrow">RESTAURANT OPERATIONS <span class="heading-dot"></span> COMPLIMENTARY</p><h1>Food &amp; drinks</h1><p class="heading-subtitle">Complimentary food, water, soft drinks, energy drinks, and alcoholic beverages.</p></div><div class="menu-heading-actions"><span class="menu-open-pill"><i class="status-pip pip-green"></i> Available 24/7</span><button class="primary-button" id="menu-add-item" type="button" hidden><svg class="button-icon illustrated-icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-add"></use></svg> Add menu item</button></div></div>
             <div class="menu-category-row" id="menu-category-row"></div>
             <div class="menu-grid" id="menu-grid"></div>
           </section>
 
           <section class="view-panel" id="view-settings">
             <div class="page-heading"><p class="eyebrow">WORKSPACE</p><h1>Settings</h1><p class="heading-subtitle">Your restaurant workspace and service preferences.</p></div>
-            <section class="panel settings-panel"><h2>Baadshah Casino · Main restaurant</h2><p>Service is available 24/7. Guest names, guest IDs, and orders are shared through the restaurant server.</p><div class="settings-divider"></div><div class="settings-row"><div><strong>Staff dashboards</strong><p>Captains and waiters use restaurant operations. Administrators can open the admin, captain, and kitchen dashboards; kitchen staff use the kitchen display only.</p></div><span class="settings-live">Role-based</span></div><div class="settings-divider"></div><div class="settings-row"><div><strong>Staff sign-in</strong><p>Each staff member uses an administrator-assigned numeric ID and password. Sessions are verified by the server.</p></div><span class="settings-live">Protected</span></div><div class="settings-divider"></div><div class="settings-row"><div><strong>Light appearance</strong><p>Comfortable, high-contrast daytime workspace.</p></div><span class="toggle-on">ON</span></div><div class="settings-divider"></div><div class="settings-row"><div><strong>Restaurant hours</strong><p>Open 24 hours a day; there are no fixed service shifts.</p></div><span class="settings-live"><i class="live-dot"></i> 24/7</span></div><div class="settings-divider"></div><div class="settings-row"><div><strong>Install on phone or desktop</strong><p>Install from your browser for an app-style window. A network connection is required to use authenticated data.</p></div><button class="secondary-button" id="install-app-button" type="button">Install app</button></div><div class="settings-divider"></div><button class="secondary-button" id="reset-demo" hidden>Reset sample service data</button></section>
+            <section class="panel settings-panel"><h2>Chaudhary Restaurant · Main restaurant</h2><p>Service is available 24/7. Browser-only data stays in this browser; hosted mode shares data through the restaurant server.</p><div class="settings-divider"></div><div class="settings-row"><div><strong>Staff dashboards</strong><p>Hosted staff use role-based dashboards. Browser-only mode provides local administrator access on this device.</p></div><span class="settings-live">Role-based</span></div><div class="settings-divider"></div><div class="settings-row"><div><strong>Staff sign-in</strong><p>Hosted staff use an administrator-assigned numeric ID and password verified by the server. Browser-only mode has no separate staff sign-in.</p></div><span class="settings-live">Hosted mode</span></div><div class="settings-divider"></div><div class="settings-row"><div><strong>Light appearance</strong><p>Comfortable, high-contrast daytime workspace.</p></div><span class="toggle-on">ON</span></div><div class="settings-divider"></div><div class="settings-row"><div><strong>Restaurant hours</strong><p>Open 24 hours a day; there are no fixed service shifts.</p></div><span class="settings-live"><i class="live-dot"></i> 24/7</span></div><div class="settings-divider"></div><div class="settings-row"><div><strong>Install on phone or desktop</strong><p>Browser-only data stays in this browser. Hosted shared data needs a connection to the restaurant server.</p></div><button class="secondary-button" id="install-app-button" type="button">Install app</button></div><div class="settings-divider"></div><button class="secondary-button" id="reset-demo" hidden>Reset sample service data</button></section>
           </section>
         </div>
       </main>
@@ -147,6 +306,6 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <div id="modal-root"></div>
     <div id="staff-login-root"></div>
-    <script src="app.js?v=14"></script>
+    <script src="app.js?v=33"></script>
   </body>
 </html>

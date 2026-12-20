@@ -1,6 +1,5 @@
 $ErrorActionPreference = 'Stop'
 
-$env:LOCAL_DEVELOPMENT_MODE = $null
 $env:HOST = '0.0.0.0'
 if ([string]::IsNullOrWhiteSpace($env:PORT)) {
   $env:PORT = '8080'

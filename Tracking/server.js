@@ -11,8 +11,6 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SESSION_LIFETIME_MS = 12 * 60 * 60 * 1000;
 const MAX_BODY_BYTES = 16 * 1024 * 1024;
 const PASSWORD_MAX_LENGTH = 128;
-const LOOPBACK_HOSTS = new Set(['127.0.0.1', '::1', 'localhost']);
-const LOCAL_DEVELOPMENT_STAFF = { id: 'local-dev', name: 'Local developer', role: 'Admin' };
 const TABLE_LAYOUT_TYPES = ['round', 'square', 'booth'];
 const STAFF_ROLES = ['Admin', 'Captain', 'Waiter', 'Kitchen staff'];
 const CONTENT_TYPES = {
@@ -86,6 +84,34 @@ function activityFor(staff, action, target) {
   };
 }
 
+function isKitchenMenuItem(item) {
+  if (!item) return false;
+  const type = String(item.type || '').toLowerCase();
+  const category = String(item.category || '').toLowerCase();
+  const nonKitchenLabelPattern = /(alcohol|drink|beverage|liquor|water|ice|beer|wine|spirit|whisk|vodka|rum|gin|tequila|brandy|cocktail|juice|soda|coffee|tea)/;
+  return !nonKitchenLabelPattern.test(type) && !nonKitchenLabelPattern.test(category);
+}
+
+function orderHasKitchenItems(order, menuItemsById) {
+  return Array.isArray(order?.items) &&
+    order.items.some(orderItem => isKitchenMenuItem(menuItemsById.get(orderItem.id)));
+}
+
+function newlyAddedActivities(previous, next) {
+  const previousActivities = Array.isArray(previous) ? previous : [];
+  const nextActivities = Array.isArray(next) ? next : [];
+  if (isDeepStrictEqual(previousActivities, nextActivities)) return [];
+  if (!previousActivities.length) return nextActivities;
+  const maxRetained = Math.min(previousActivities.length, nextActivities.length);
+  for (let retained = maxRetained; retained > 0; retained -= 1) {
+    const nextSuffix = nextActivities.slice(-retained);
+    if (nextSuffix.every((activity, index) => isDeepStrictEqual(activity, previousActivities[index]))) {
+      return nextActivities.slice(0, nextActivities.length - retained);
+    }
+  }
+  return [];
+}
+
 function requestJson(request) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -152,19 +178,24 @@ function validateStateShape(value) {
     throw new HttpError(400, 'Restaurant state exceeds the supported record limits.');
   }
   const tableIds = new Set();
-  const displayTableNumbers = new Set();
+  const tableDisplayIdentities = new Set();
   for (const table of value.tables) {
     if (!table || !Number.isInteger(table.id) || table.id < 1 || tableIds.has(table.id)) throw new HttpError(400, 'Table records must have unique positive IDs.');
     tableIds.add(table.id);
+    for (const key of ['status', 'seatedAt', 'staffName', 'staffId', 'staffRole']) delete table[key];
     const displayNumber = table.displayNumber === undefined ? String(table.id) : table.displayNumber;
-    if (typeof displayNumber !== 'string' || !/^\d{1,12}$/.test(displayNumber) || displayTableNumbers.has(displayNumber)) {
-      throw new HttpError(400, 'Displayed table numbers must be unique and contain 1–12 digits.');
+    if (typeof displayNumber !== 'string' || (displayNumber !== '' && !/^\d{1,12}$/.test(displayNumber))) {
+      throw new HttpError(400, 'Displayed table numbers must contain 1–12 digits.');
     }
-    displayTableNumbers.add(displayNumber);
-    if (!['occupied', 'available'].includes(table.status)) throw new HttpError(400, `Table ${table.id} has an invalid status.`);
     if (table.name !== undefined && (typeof table.name !== 'string' || table.name.length > 60)) {
       throw new HttpError(400, `Table ${table.id} names must be no more than 60 characters.`);
     }
+    const displayName = typeof table.name === 'string' ? table.name.trim().toLowerCase() : '';
+    const displayIdentity = JSON.stringify([displayName || 'table', displayNumber]);
+    if (tableDisplayIdentities.has(displayIdentity)) {
+      throw new HttpError(400, 'Table name and displayed number combinations must be unique.');
+    }
+    tableDisplayIdentities.add(displayIdentity);
     if (table.layoutType !== undefined && !TABLE_LAYOUT_TYPES.includes(table.layoutType)) {
       throw new HttpError(400, `Table ${table.id} has an invalid layout type.`);
     }
@@ -250,13 +281,20 @@ function migrateRestaurantStatePayload(payload) {
   state.tables.forEach(table => addGuest(table.guestId, table.guest));
   state.orders.forEach(order => addGuest(order.guestId, order.guest));
   state.tables = state.tables.map(table => {
-    const { guests, guest, guestId, memberNumber, ...savedTable } = table;
-    return { ...savedTable, status: table.status === 'occupied' ? 'occupied' : 'available' };
+    const { guests, guest, guestId, memberNumber, status, seatedAt, staffName, staffId, staffRole, ...savedTable } = table;
+    return savedTable;
   });
   state.orders = state.orders.map(order => {
     const { memberNumber, ...savedOrder } = order;
     return savedOrder;
   });
+  if (Array.isArray(state.menu)) {
+    state.menu = state.menu.map(item =>
+      item?.id === 'dal-makhani' && item.name === 'Dal Baadshahi'
+        ? { ...item, name: 'Dal Makhani' }
+        : item
+    );
+  }
   state.guests = [...guestRecords.values()];
   return JSON.stringify(state);
 }
@@ -269,6 +307,7 @@ function validateKitchenUpdate(previous, next, staff) {
     throw new HttpError(403, 'Kitchen staff may only update cooking progress.');
   }
   const activities = [];
+  const menuItemsById = new Map(next.menu.map(item => [item.id, item]));
   for (let index = 0; index < previous.orders.length; index += 1) {
     const oldOrder = previous.orders[index];
     const order = next.orders[index];
@@ -288,6 +327,9 @@ function validateKitchenUpdate(previous, next, staff) {
       continue;
     }
     const action = nextActions[nextActions.length - 1];
+    if (!orderHasKitchenItems(order, menuItemsById)) {
+      throw new HttpError(400, 'Kitchen progress is only available for orders containing dishes.');
+    }
     if (!action || !['started', 'ready'].includes(action.type) ||
         action.staffId !== staff.id || action.staffName !== staff.name ||
         !Number.isFinite(action.at) || Math.abs(Date.now() - action.at) > 5 * 60 * 1000) {
@@ -314,37 +356,45 @@ function validateKitchenUpdate(previous, next, staff) {
 function validateFloorUpdate(previous, next, staff) {
   const isAdmin = staff.role === 'Admin';
   const canEditMenu = isAdmin || staff.role === 'Captain';
+  if (!isAdmin && !isDeepStrictEqual(previous.tables, next.tables)) {
+    throw new HttpError(403, 'Only administrators can change table details.');
+  }
   if (!canEditMenu && !isDeepStrictEqual(previous.menu, next.menu)) {
     throw new HttpError(403, 'Only captains and administrators can edit the menu.');
   }
-  if (previous.tables.length !== next.tables.length ||
-      !isDeepStrictEqual(previous.tables.map(table => table.id).sort(), next.tables.map(table => table.id).sort())) {
-    throw new HttpError(403, 'Table setup can only be changed by an administrator.');
+  const nextTableIds = new Set(next.tables.map(table => table.id));
+  const removedTableIds = new Set(previous.tables.filter(table => !nextTableIds.has(table.id)).map(table => table.id));
+  if (!isAdmin && previous.tables.length !== next.tables.length) {
+    throw new HttpError(403, 'Only administrators can add tables.');
   }
   const previousOrders = new Map(previous.orders.map(order => [order.id, order]));
   const nextOrderIds = new Set();
   const activities = [];
+  const menuItemsById = new Map(next.menu.map(item => [item.id, item]));
+  if (!isAdmin) {
+    const previousMenuItems = new Map(previous.menu.map(item => [item.id, item]));
+    for (const item of next.menu) {
+      const oldItem = previousMenuItems.get(item.id);
+      if (!oldItem) activities.push(activityFor(staff, 'added menu item', item.name));
+      else if (!isDeepStrictEqual(oldItem, item)) activities.push(activityFor(staff, 'updated menu item', item.name));
+    }
+  }
   const nextGuestIds = new Set(next.guests.map(guest => guest.id.toLowerCase()));
   const previousGuestRecords = new Map(previous.guests.map(guest => [guest.id.toLowerCase(), guest]));
-  for (const guest of previous.guests) {
-    if (!nextGuestIds.has(guest.id.toLowerCase())) throw new HttpError(403, 'Guest history records cannot be deleted.');
+  const removedGuestRecords = previous.guests.filter(guest => !nextGuestIds.has(guest.id.toLowerCase()));
+  const previousGuestIds = new Set(previous.guests.map(guest => guest.id.toLowerCase()));
+  const addedGuestRecords = next.guests.filter(guest => !previousGuestIds.has(guest.id.toLowerCase()));
+  const guestIdRenames = new Map();
+  if (removedGuestRecords.length) {
+    if (!isAdmin || removedGuestRecords.length !== 1 || addedGuestRecords.length !== 1) {
+      throw new HttpError(403, 'Guest history records cannot be deleted; administrators may rename one guest ID at a time.');
+    }
+    guestIdRenames.set(removedGuestRecords[0].id.toLowerCase(), addedGuestRecords[0]);
   }
   for (const guest of next.guests) {
     const oldGuest = previousGuestRecords.get(guest.id.toLowerCase());
     if (!oldGuest) activities.push(activityFor(staff, 'added guest ID', guest.id));
     else if (oldGuest.name !== guest.name) activities.push(activityFor(staff, 'updated guest record for', guest.id));
-  }
-  for (const table of next.tables) {
-    const oldTable = previous.tables.find(entry => entry.id === table.id);
-    if (!oldTable) continue;
-    if (!isDeepStrictEqual(oldTable, table)) {
-      if (table.status === 'occupied') {
-        table.staffId = staff.id;
-        table.staffName = staff.name;
-        table.staffRole = staff.role;
-        activities.push(activityFor(staff, 'updated service at', `Table ${table.id}`));
-      }
-    }
   }
   const previousIds = new Set(previousOrders.keys());
   for (const order of next.orders) {
@@ -366,20 +416,30 @@ function validateFloorUpdate(previous, next, staff) {
       order.staffRole = staff.role;
       order.kitchenActions = [];
       order.servedBy = null;
-      activities.push(activityFor(staff, 'sent a complimentary order to the kitchen for', `Table ${order.table}`));
+      if (orderHasKitchenItems(order, menuItemsById)) {
+        activities.push(activityFor(staff, 'sent a complimentary order to the kitchen for', `Table ${order.table}`));
+      }
       continue;
     }
     if (!isDeepStrictEqual(oldOrder.kitchenActions || [], order.kitchenActions || [])) {
       throw new HttpError(403, 'Floor staff cannot edit kitchen action history.');
     }
     if (order.status === oldOrder.status) {
-      if (!isDeepStrictEqual(oldOrder, order)) throw new HttpError(403, 'Existing order details cannot be rewritten.');
+      if (isDeepStrictEqual(oldOrder, order)) continue;
+      const oldGuestId = typeof oldOrder.guestId === 'string' ? oldOrder.guestId.toLowerCase() : '';
+      const renamedGuest = isAdmin && oldGuestId ? guestIdRenames.get(oldGuestId) : null;
+      const renamedOrder = renamedGuest ? { ...oldOrder, guest: renamedGuest.name, guestId: renamedGuest.id } : null;
+      if (!renamedOrder || !isDeepStrictEqual(renamedOrder, order)) {
+        throw new HttpError(403, 'Existing order details cannot be rewritten.');
+      }
       continue;
     }
     if (order.status === 'cancelled' && ['preparing', 'ready'].includes(oldOrder.status) &&
         isDeepStrictEqual(stripOrderFields(oldOrder, ['status', 'cancelledBy']), stripOrderFields(order, ['status', 'cancelledBy']))) {
       order.cancelledBy = { id: staff.id, name: staff.name, role: staff.role, at: Date.now() };
-      activities.push(activityFor(staff, 'cancelled order', `#${order.id} · Table ${order.table}`));
+      if (orderHasKitchenItems(order, menuItemsById)) {
+        activities.push(activityFor(staff, 'cancelled order', `#${order.id} · Table ${order.table}`));
+      }
       continue;
     }
     if (oldOrder.status !== 'ready' || order.status !== 'served' ||
@@ -391,7 +451,10 @@ function validateFloorUpdate(previous, next, staff) {
   }
   if (previousOrders.size !== nextOrderIds.size) {
     for (const oldId of previousOrders.keys()) {
-      if (!nextOrderIds.has(oldId)) throw new HttpError(403, 'Order history cannot be deleted.');
+      const oldOrder = previousOrders.get(oldId);
+      if (!nextOrderIds.has(oldId) && (!isAdmin || !removedTableIds.has(oldOrder.table))) {
+        throw new HttpError(403, 'Order history can only be deleted with its table by an administrator.');
+      }
     }
   }
   next.activity = isAdmin ? next.activity.slice(0, 100) : [...activities.reverse(), ...previous.activity].slice(0, 100);
@@ -402,10 +465,6 @@ export function createServer(options = {}) {
   const port = options.port ?? Number(process.env.PORT || 8080);
   const webRoot = path.resolve(options.webRoot || ROOT);
   const setupKey = options.setupKey ?? process.env.ADMIN_SETUP_KEY ?? '';
-  const localDevelopmentMode = options.localDevelopmentMode ?? process.env.LOCAL_DEVELOPMENT_MODE === '1';
-  if (localDevelopmentMode && !LOOPBACK_HOSTS.has(host)) {
-    throw new Error('Local development mode can only run on a loopback host.');
-  }
   const databasePath = options.databasePath || process.env.DATABASE_PATH ||
     path.join(os.homedir(), '.baadshah-restaurant', 'restaurant.sqlite');
   const failedLogins = new Map();
@@ -436,6 +495,21 @@ export function createServer(options = {}) {
         revision INTEGER NOT NULL,
         payload TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS notifications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        actor_staff_id TEXT NOT NULL,
+        actor_name TEXT NOT NULL,
+        actor_role TEXT NOT NULL,
+        action TEXT NOT NULL,
+        target TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS notification_reads (
+        notification_id INTEGER NOT NULL REFERENCES notifications(id) ON DELETE CASCADE,
+        staff_id TEXT NOT NULL REFERENCES staff(id) ON UPDATE CASCADE ON DELETE CASCADE,
+        read_at INTEGER NOT NULL,
+        PRIMARY KEY (notification_id, staff_id)
+      );
     `);
     const storedState = database.prepare('SELECT payload FROM app_state WHERE id = 1').get();
     if (storedState) {
@@ -459,7 +533,6 @@ export function createServer(options = {}) {
   }
 
   function authenticate(request) {
-    if (localDevelopmentMode) return LOCAL_DEVELOPMENT_STAFF;
     const authorization = request.headers.authorization || '';
     const token = authorization.startsWith('Bearer ') ? authorization.slice(7) : '';
     if (!token || token.length > 128) throw new HttpError(401, 'Sign in is required.');
@@ -522,21 +595,35 @@ export function createServer(options = {}) {
   }
 
   function setupStatus() {
-    if (localDevelopmentMode) return { setupRequired: false, localDevelopment: true };
     const admins = database.prepare("SELECT COUNT(*) AS count FROM staff WHERE role = 'Admin' AND active = 1").get().count;
     return { setupRequired: admins === 0 };
   }
 
-  function isLocalDevelopmentRequest(request) {
-    const remoteAddress = request.socket.remoteAddress || '';
-    const isLoopbackAddress = remoteAddress === '127.0.0.1' || remoteAddress === '::1' ||
-      /^::ffff:127(?:\.\d{1,3}){3}$/.test(remoteAddress);
-    if (!isLoopbackAddress || !request.headers.host) return false;
-    try {
-      return LOOPBACK_HOSTS.has(new URL(`http://${request.headers.host}`).hostname.replace(/^\[|\]$/g, ''));
-    } catch {
-      return false;
-    }
+  function insertNotification(activity) {
+    if (!activity || typeof activity.name !== 'string' || typeof activity.action !== 'string' ||
+        typeof activity.target !== 'string') return;
+    database.prepare(`
+      INSERT INTO notifications (actor_staff_id, actor_name, actor_role, action, target, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(
+      typeof activity.staffId === 'string' ? activity.staffId : '',
+      activity.name,
+      typeof activity.role === 'string' ? activity.role : '',
+      activity.action,
+      activity.target,
+      Date.now()
+    );
+  }
+
+  function unreadNotificationCount(staffId) {
+    return database.prepare(`
+      SELECT COUNT(*) AS count
+      FROM notifications
+      LEFT JOIN notification_reads
+        ON notification_reads.notification_id = notifications.id
+        AND notification_reads.staff_id = ?
+      WHERE notification_reads.notification_id IS NULL
+    `).get(staffId).count;
   }
 
   async function handleApi(request, response, url) {
@@ -593,10 +680,6 @@ export function createServer(options = {}) {
       return;
     }
     if (pathname === '/api/auth/logout' && method === 'POST') {
-      if (localDevelopmentMode) {
-        sendJson(response, 200, { ok: true });
-        return;
-      }
       const staff = authenticate(request);
       const token = request.headers.authorization.slice(7);
       database.prepare('DELETE FROM sessions WHERE token_hash = ? AND staff_id = ?')
@@ -627,6 +710,9 @@ export function createServer(options = {}) {
           validateFloorUpdate(existing.state, nextState, staff);
         }
       }
+      const newActivities = existing.state
+        ? newlyAddedActivities(existing.state.activity, nextState.activity)
+        : [];
       const revision = existing.revision + 1;
       createTransaction(database, () => {
         const latest = stateRecord();
@@ -635,8 +721,56 @@ export function createServer(options = {}) {
           INSERT INTO app_state (id, revision, payload) VALUES (1, ?, ?)
           ON CONFLICT(id) DO UPDATE SET revision = excluded.revision, payload = excluded.payload
         `).run(revision, JSON.stringify(nextState));
+        newActivities.forEach(insertNotification);
       });
       sendJson(response, 200, { revision, state: nextState, staff });
+      return;
+    }
+    if (pathname === '/api/notifications' && method === 'GET') {
+      const rows = database.prepare(`
+        SELECT notifications.id, notifications.actor_staff_id AS actorStaffId,
+          notifications.actor_name AS actorName, notifications.actor_role AS actorRole,
+          notifications.action, notifications.target, notifications.created_at AS createdAt,
+          notification_reads.notification_id AS readId
+        FROM notifications
+        LEFT JOIN notification_reads
+          ON notification_reads.notification_id = notifications.id
+          AND notification_reads.staff_id = ?
+        ORDER BY notifications.id DESC
+        LIMIT 50
+      `).all(staff.id);
+      const throughId = database.prepare('SELECT COALESCE(MAX(id), 0) AS id FROM notifications').get().id;
+      sendJson(response, 200, {
+        notifications: rows.map(row => ({
+          id: row.id,
+          actorStaffId: row.actorStaffId,
+          actorName: row.actorName,
+          actorRole: row.actorRole,
+          action: row.action,
+          target: row.target,
+          createdAt: row.createdAt,
+          read: row.readId !== null
+        })),
+        unreadCount: unreadNotificationCount(staff.id),
+        throughId
+      });
+      return;
+    }
+    if (pathname === '/api/notifications/read' && method === 'POST') {
+      const body = requireObject(await requestJson(request));
+      if (!Number.isSafeInteger(body.throughId) || body.throughId < 0) {
+        throw new HttpError(400, 'A valid notification cursor is required.');
+      }
+      createTransaction(database, () => {
+        database.prepare(`
+          INSERT OR IGNORE INTO notification_reads (notification_id, staff_id, read_at)
+          SELECT id, ?, ? FROM notifications WHERE id <= ?
+        `).run(staff.id, Date.now(), body.throughId);
+      });
+      sendJson(response, 200, {
+        unreadCount: unreadNotificationCount(staff.id),
+        throughId: body.throughId
+      });
       return;
     }
     if (pathname === '/api/staff' && method === 'GET') {
@@ -652,8 +786,11 @@ export function createServer(options = {}) {
       if (database.prepare('SELECT 1 FROM staff WHERE id = ? COLLATE NOCASE').get(account.id)) {
         throw new HttpError(409, 'A staff account with that ID already exists.');
       }
-      database.prepare('INSERT INTO staff (id, name, role, salt, password_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-        .run(account.id, account.name, account.role, account.salt, account.digest, Date.now());
+      createTransaction(database, () => {
+        database.prepare('INSERT INTO staff (id, name, role, salt, password_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+          .run(account.id, account.name, account.role, account.salt, account.digest, Date.now());
+        insertNotification(activityFor(staff, 'created staff account for', `${account.name} · ID ${account.id}`));
+      });
       sendJson(response, 201, { staff: { id: account.id, name: account.name, role: account.role, active: true } });
       return;
     }
@@ -684,16 +821,19 @@ export function createServer(options = {}) {
       }
       let passwordRecord = null;
       if (body.password !== undefined && body.password !== '') passwordRecord = makePasswordRecord(body.password);
-      if (!active || passwordRecord || idChanged) {
-        database.prepare('DELETE FROM sessions WHERE staff_id = ? COLLATE NOCASE').run(existing.id);
-      }
-      if (passwordRecord) {
-        database.prepare('UPDATE staff SET id = ?, name = ?, role = ?, active = ?, salt = ?, password_hash = ? WHERE id = ? COLLATE NOCASE')
-          .run(newId, name, role, active ? 1 : 0, passwordRecord.salt, passwordRecord.digest, existing.id);
-      } else {
-        database.prepare('UPDATE staff SET id = ?, name = ?, role = ?, active = ? WHERE id = ? COLLATE NOCASE')
-          .run(newId, name, role, active ? 1 : 0, existing.id);
-      }
+      createTransaction(database, () => {
+        if (!active || passwordRecord || idChanged) {
+          database.prepare('DELETE FROM sessions WHERE staff_id = ? COLLATE NOCASE').run(existing.id);
+        }
+        if (passwordRecord) {
+          database.prepare('UPDATE staff SET id = ?, name = ?, role = ?, active = ?, salt = ?, password_hash = ? WHERE id = ? COLLATE NOCASE')
+            .run(newId, name, role, active ? 1 : 0, passwordRecord.salt, passwordRecord.digest, existing.id);
+        } else {
+          database.prepare('UPDATE staff SET id = ?, name = ?, role = ?, active = ? WHERE id = ? COLLATE NOCASE')
+            .run(newId, name, role, active ? 1 : 0, existing.id);
+        }
+        insertNotification(activityFor(staff, 'updated staff account for', `${name} · ID ${newId}`));
+      });
       sendJson(response, 200, { staff: { id: newId, name, role, active } });
       return;
     }
@@ -734,9 +874,6 @@ export function createServer(options = {}) {
     response.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     response.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
     try {
-      if (localDevelopmentMode && !isLocalDevelopmentRequest(request)) {
-        throw new HttpError(403, 'Local development mode is only available from this computer.');
-      }
       const url = new URL(request.url || '/', 'http://localhost');
       if (url.pathname.startsWith('/api/')) {
         await handleApi(request, response, url);
@@ -775,11 +912,9 @@ if (isMainModule) {
   const application = createServer();
   await application.initialize();
   application.server.listen(application.port, application.host, () => {
-    console.log(`Baadshah Restaurant is listening on http://${application.host}:${application.port}`);
+    console.log(`Chaudhary Restaurant is listening on http://${application.host}:${application.port}`);
     console.log(`SQLite database: ${process.env.DATABASE_PATH || path.join(os.homedir(), '.baadshah-restaurant', 'restaurant.sqlite')}`);
-    if (!process.env.ADMIN_SETUP_KEY && process.env.LOCAL_DEVELOPMENT_MODE !== '1') {
-      console.warn('Set ADMIN_SETUP_KEY before first administrator setup.');
-    }
+    if (!process.env.ADMIN_SETUP_KEY) console.warn('Set ADMIN_SETUP_KEY before first administrator setup.');
   });
   const shutdown = () => {
     application.server.close(() => {

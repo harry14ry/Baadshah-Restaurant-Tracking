@@ -1,8 +1,8 @@
 {
   "id": "./index.html",
-  "name": "Baadshah Casino Restaurant",
-  "short_name": "Baadshah Restaurant",
-  "description": "24/7 restaurant, floor, guest, and kitchen operations for Baadshah Casino.",
+  "name": "Chaudhary Restaurant",
+  "short_name": "Chaudhary",
+  "description": "24/7 restaurant, floor, guest, and kitchen operations for Chaudhary Restaurant.",
   "lang": "en",
   "start_url": "./index.html",
   "scope": "./",

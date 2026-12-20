@@ -1,12 +1,12 @@
-const CACHE_NAME = 'baadshah-restaurant-v14';
+const CACHE_NAME = 'chaudhary-restaurant-v16';
 const INDEX_URL = new URL('./index.html', self.registration.scope).href;
 const APP_FILES = [
   './',
   './index.html',
-  './styles.css?v=10',
-  './app.js?v=14',
+  './styles.css?v=18',
+  './app.js?v=33',
   './manifest.webmanifest',
-  './assets/images/baadshah-mark.png',
+  './assets/images/chaudhary-logo.png',
   './assets/images/app-icon-180.png',
   './assets/images/app-icon-192.png',
   './assets/images/app-icon-512.png',
@@ -45,7 +45,7 @@ self.addEventListener('activate', event => {
     caches.keys()
       .then(cacheNames => Promise.all(
         cacheNames
-          .filter(cacheName => cacheName.startsWith('baadshah-restaurant-') && cacheName !== CACHE_NAME)
+          .filter(cacheName => (cacheName.startsWith('baadshah-restaurant-') || cacheName.startsWith('chaudhary-restaurant-')) && cacheName !== CACHE_NAME)
           .map(cacheName => caches.delete(cacheName))
       ))
       .then(() => self.clients.claim())
